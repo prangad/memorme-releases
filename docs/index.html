@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MemorMe Guide</title>
-<meta name="description" content="How to use MemorMe: bringing photos in from phones, SD cards, scans and online accounts, finding them, reliving them, your phone, computers at home, keeping a copy, and privacy in plain words.">
+<meta name="description" content="How to use MemorMe: importing photos from phones, SD cards, scans and online accounts, finding them, reliving them, your phone, computers at home, keeping a copy, and privacy in plain words.">
 <meta name="theme-color" content="#150f1e">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
@@ -16,10 +16,18 @@
 <meta property="og:image" content="https://prangad.github.io/memorme-releases/img/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="The MemorMe wordmark beside a screenshot of the MemorMe Library">
+<meta property="og:image:alt" content="The MemorMe wordmark and Every photo you've ever taken, in one place you own, beside On this day in MemorMe">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/source-sans-3-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/fraunces-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+  // On a phone or tablet the hero offers "copy the link" instead of a Windows installer (before anything shows).
+  (function () {
+    var n = navigator, ua = n.userAgent || ''
+    var touchMac = /Macintosh/.test(ua) && n.maxTouchPoints > 1 // iPadOS asks for the desktop site
+    if ((n.userAgentData && n.userAgentData.mobile) || /Android|iPhone|iPad|iPod|Mobile|Silk|Kindle/i.test(ua) || touchMac) document.documentElement.classList.add('is-phone')
+  })()
+</script>
 <style>
   /* ===== Fonts, self-hosted (SIL Open Font License 1.1; see fonts/*-LICENSE.txt) ===== */
   @font-face {
@@ -145,6 +153,14 @@
   .cta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
   .cta-note { font-size: 15px; color: var(--muted-on-plum); margin: 14px 0 0; }
   .cta-note a { color: var(--ink-on-plum-2); }
+  /* On a phone: no Windows installer, the link to copy instead (the class is set in <head>) */
+  .for-phone { display: none; }
+  html.is-phone .for-phone { display: block; }
+  html.is-phone .for-computer { display: none; }
+  .phone-box > p:first-child { color: var(--ink-on-plum-2); font-size: 18px; line-height: 1.5; max-width: 42ch; margin: 0 0 18px; }
+  .phone-box strong { color: var(--ink-on-plum); }
+  .copy-status { font-size: 15px; color: var(--ink-on-plum-2); margin: 12px 0 0; min-height: 0; }
+  .copy-status:empty { display: none; }
   .hero-shot { margin: 0; }
   .hero-shot img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--plum-border-strong); box-shadow: 0 24px 60px -24px rgba(0, 0, 0, .7); }
   .pillars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; margin-top: 56px; padding-top: 32px; border-top: 1px solid var(--plum-border); }
@@ -277,10 +293,46 @@
   .callout.important .callout-label { color: var(--plum-text); }
   .callout h3 { font-size: 21px; margin: 0 0 8px; }
   .callout ul { padding-left: 1.1em; }
-  .placeholder {
-    border: 1.5px dashed var(--rule-strong); border-radius: 10px;
-    background: repeating-linear-gradient(135deg, var(--paper-2) 0 10px, var(--paper) 10px 20px);
-    color: var(--ink-muted); font-size: 14.5px; padding: 26px 16px; text-align: center; margin: 14px 0 0;
+  .callout.need ul.facts { margin: 4px 0 0; gap: 8px; }
+  .callout.need li { color: var(--ink-2); }
+  .callout.need strong { color: var(--ink); }
+  .callout .steps { margin-top: 14px; }
+  .ios-ic { width: 1.05em; height: 1.05em; vertical-align: -.16em; margin-left: .2em; }
+
+  /* ===== "Windows may ask if you're sure": the browser's and Windows' boxes, drawn (not screenshots) ===== */
+  .ws {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 18px 0 0;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; line-height: 1.35;
+  }
+  .ws p { margin: 0; }
+  .ws-panel { border-radius: 8px; padding: 14px 14px 12px; display: flex; flex-direction: column; gap: 9px; min-width: 0; box-shadow: 0 1px 2px rgba(34, 26, 46, .08), 0 8px 20px -12px rgba(34, 26, 46, .45); }
+  .ws-browser { background: #fff; border: 1px solid #ddd6cb; color: #242424; }
+  .ws-head { font-size: 13px; font-weight: 600; }
+  .ws-file { display: grid; grid-template-columns: 26px 1fr; gap: 8px; align-items: start; padding: 9px 8px; border-radius: 6px; background: #f5f3ef; }
+  .ws-fileic { width: 24px; height: 24px; color: #6b6b6b; }
+  .ws-name { font-size: 12.5px; font-weight: 600; overflow-wrap: anywhere; }
+  .ws-warn { font-size: 11.5px; color: #4a4a4a; margin-top: 3px !important; }
+  .ws-warn svg { width: 12px; height: 12px; color: #b86e00; vertical-align: -1px; margin-right: 4px; }
+  .ws-blue { background: #0f5fa8; color: #fff; }
+  .ws-title { font-size: 16px; font-weight: 300; letter-spacing: -.005em; }
+  .ws-text { font-size: 11.5px; color: rgba(255, 255, 255, .92); }
+  .ws-app { line-height: 1.5; }
+  .ws-link { text-decoration: underline; text-underline-offset: 2px; }
+  .ws-btns { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: auto; padding-top: 6px; }
+  .ws-btn { display: inline-block; font-size: 12px; padding: 5px 12px; border-radius: 4px; border: 1px solid #c9c4bc; background: #fff; color: #242424; white-space: nowrap; }
+  .ws-btn-main { background: #f3f1ed; }
+  .ws-btn-blue { background: transparent; border: 2px solid rgba(255, 255, 255, .85); color: #fff; border-radius: 0; padding: 4px 12px; }
+  .ws-mark { position: relative; display: inline-block; border-radius: 6px; box-shadow: 0 0 0 2.5px var(--gold); }
+  .ws-text .ws-mark { padding: 1px 4px; margin-left: -4px; }
+  .ws-text .ws-num { right: -28px; top: 50%; margin-top: -10px; }
+  .ws-num {
+    position: absolute; right: -11px; top: -11px; width: 20px; height: 20px; border-radius: 50%;
+    background: var(--gold); color: var(--plum-0); font: 700 12px/20px var(--sans); text-align: center;
+    box-shadow: 0 0 0 2px #fff;
+  }
+  .ws-cap { font-size: 14.5px; color: var(--ink-muted); margin: 10px 0 14px; }
+  @media (max-width: 700px) {
+    .ws { grid-template-columns: 1fr; max-width: 340px; }
   }
 
   /* ===== Screenshots: cropped, numbered, click to enlarge ===== */
@@ -456,7 +508,9 @@
   @media print {
     html, body { background: #fff !important; }
     body { font-size: 10.5pt; line-height: 1.45; }
-    .bar, .side, .to-top, dialog, .zoom-hint, .no-print { display: none !important; }
+    .bar, .side, .to-top, dialog, .zoom-hint, .no-print, .for-phone { display: none !important; }
+    .ws { break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .ws * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .hero { -webkit-print-color-adjust: exact; print-color-adjust: exact; break-after: page; page-break-after: always; }
     .hero-in { padding: 12mm 12mm 14mm; max-width: none; }
     .hero-grid { grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 16pt; }
@@ -504,20 +558,35 @@
         <p class="eyebrow">A photo library that lives at home</p>
         <h1>Every photo you’ve ever taken, <span class="gold">in one place you own.</span></h1>
         <p class="promise">MemorMe gathers your photos from phones, old drives, scanned prints and online accounts onto a drive you own. Easy to find, lovely to look back on, and on your phone wherever you go.</p>
-        <div class="cta">
+        <div class="cta for-computer">
           <a class="btn btn-primary" href="https://github.com/prangad/memorme-releases/releases/latest">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>
             Download for Windows
           </a>
-          <button type="button" class="btn btn-quiet no-print" data-print>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>
-            Print this guide
-          </button>
+          <a class="btn btn-quiet no-print" href="how-memorme-works.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 9"/></svg>
+            See how it works
+          </a>
         </div>
-        <p class="cta-note">Free for up to 500 photos. No account, <a href="#free-vs-key">no subscription</a>. Linux downloads are on the same page.</p>
+        <p class="cta-note for-computer">Free for up to 500 photos. No account, <a href="#free-vs-key">no subscription</a>. Linux downloads are on the same page.</p>
+        <div class="phone-box for-phone no-print" data-copy-box>
+          <p><strong>MemorMe installs on your Windows computer.</strong> Then your photos come to your phone too. Send yourself the link and open it on the computer.</p>
+          <div class="cta">
+            <button type="button" class="btn btn-primary" data-copy="https://memorme.app/">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></svg>
+              <span data-copy-label>Copy link</span>
+            </button>
+            <a class="btn btn-quiet" href="how-memorme-works.html">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 9"/></svg>
+              See how it works
+            </a>
+          </div>
+          <p class="copy-status" role="status" aria-live="polite"></p>
+          <p class="cta-note">Free for up to 500 photos. Already set up? <a href="https://phone.memorme.app/">Open MemorMe on this phone</a></p>
+        </div>
       </div>
       <figure class="hero-shot">
-        <img src="img/library.webp" alt="The MemorMe Library on a computer: the sidebar on the left, the search box with View, Play and Select above the photos, and a slim On this day strip at the top with photos from this date in earlier years." width="2000" height="1251" fetchpriority="high">
+        <img src="img/library.webp" alt="The MemorMe Library on a computer: the sidebar on the left, saying the library has a copy on another drive; the search box with View, Play and Select; and a summer month of beach and sunset photos, some with a heart." width="2000" height="1251" fetchpriority="high">
       </figure>
     </div>
 
@@ -570,7 +639,7 @@
           <li><a href="#why"><span class="n">1</span>Why MemorMe</a></li>
           <li><a href="#free-vs-key"><span class="n">2</span>Free, or with a product key</a></li>
           <li><a href="#start"><span class="n">3</span>Getting started</a></li>
-          <li><a href="#import"><span class="n">4</span>Bringing in your photos</a></li>
+          <li><a href="#import"><span class="n">4</span>Importing your photos</a></li>
           <li><a href="#scans"><span class="n">5</span>Old prints and scans</a></li>
           <li><a href="#find"><span class="n">6</span>Finding anything</a></li>
           <li><a href="#relive"><span class="n">7</span>Reliving</a></li>
@@ -601,15 +670,54 @@
         <li><strong>Download and install.</strong> Run <span class="ui">MemorMe-Setup</span>. On Linux, use the AppImage, or the deb or rpm, from the same download page. There’s nothing else to install.</li>
         <li><strong>Choose how to begin.</strong> <span class="ui">Get started free</span>, or click <span class="ui">I have a product key</span> and paste yours.</li>
         <li><strong>Pick where your library lives.</strong> An external drive, a flash drive, or this computer. With a drive plugged in, MemorMe suggests the one with the most room. Nothing on it is erased.</li>
-        <li><strong>Bring in your first photos.</strong> Open <span class="ui">Add photos</span> and click <span class="ui">Find my photos</span>: MemorMe looks through this computer for photos you don't have yet. Or <span class="ui">choose a folder yourself</span>.</li>
+        <li><strong>Import your first photos.</strong> Open <span class="ui">Add photos</span> and click <span class="ui">Find my photos</span>: MemorMe looks through this computer for photos you don't have yet. Or <span class="ui">choose a folder yourself</span>.</li>
       </ol>
-      <p class="fine">MemorMe needs a computer with Windows 10 or 11, or Linux (the AppImage runs on most distributions; the deb is for Debian, Ubuntu and Mint, the rpm for Fedora and openSUSE), and room on the drive you choose for your photos.</p>
+      <div class="callout note need" id="what-you-need">
+        <div class="callout-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h10M9 12h10M9 19h10"/><path d="M4 5l1 1 2-2M4 12l1 1 2-2M4 19l1 1 2-2"/></svg>What you need</div>
+        <ul class="facts">
+          <li><strong>A computer with Windows 10 or 11, or Linux.</strong> MemorMe isn’t on Mac or Chromebook yet. On Linux, the AppImage runs on most systems; the deb is for Debian, Ubuntu and Mint, the rpm for Fedora and openSUSE.</li>
+          <li><strong>Room for your photos</strong> on an external drive, a flash drive, or the computer itself. Plan on a little more space than your photos take up now.</li>
+          <li><strong>The internet, to download it.</strong> No account and no subscription.</li>
+          <li><strong>For your phone (optional):</strong> a <a href="#free-vs-key">product key</a>, an iPhone or Android phone, and the computer at home switched on.</li>
+        </ul>
+      </div>
 
       <div class="callout important" id="smartscreen">
         <div class="callout-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5"/><path d="M12 16.5h.01"/></svg>Important</div>
         <h3>Windows may ask if you’re sure</h3>
-        <p>MemorMe is new, so the first time you run the installer Windows may show a blue “Windows protected your PC” screen. Click <span class="ui">More info</span>, then <span class="ui">Run anyway</span>. Only do this for an installer downloaded from this page.</p>
-        <div class="placeholder" role="img" aria-label="Picture to come: the Windows protected your PC screen">Picture to come: the blue “Windows protected your PC” screen, with More info and Run anyway marked</div>
+        <p>MemorMe’s installer is signed, so Windows can tell who made it. MemorMe is still new, though, so for a while your browser and Windows may ask you to check. That’s normal for a new app. Only go ahead for an installer you downloaded from memorme.app or this guide.</p>
+        <ol class="steps">
+          <li>If your browser says the file <span class="ui">isn’t commonly downloaded</span>, choose <span class="ui">Keep</span>. Edge may ask once more: click <span class="ui">Show more</span>, then <span class="ui">Keep anyway</span>.</li>
+          <li>Open <span class="ui">MemorMe-Setup</span>. If a blue Windows notice comes up, click <span class="ui">More info</span>.</li>
+          <li>The notice names MemorMe’s publisher. Click <span class="ui">Run anyway</span>, and the installer starts.</li>
+        </ol>
+        <div class="ws" aria-hidden="true">
+          <div class="ws-panel ws-browser">
+            <p class="ws-head">Downloads</p>
+            <div class="ws-file">
+              <svg class="ws-fileic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>
+              <div>
+                <p class="ws-name">MemorMe-Setup.exe</p>
+                <p class="ws-warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v4M12 17.5h.01"/></svg>isn’t commonly downloaded. Make sure you trust it before you open it.</p>
+              </div>
+            </div>
+            <div class="ws-btns"><span class="ws-btn">Delete</span><span class="ws-mark"><span class="ws-btn ws-btn-main">Keep</span><b class="ws-num">1</b></span></div>
+          </div>
+          <div class="ws-panel ws-blue">
+            <p class="ws-title">Windows protected your PC</p>
+            <p class="ws-text">Microsoft Defender SmartScreen prevented an unrecognized app from starting. Running this app might put your PC at risk.</p>
+            <p class="ws-text"><span class="ws-mark"><span class="ws-link">More info</span><b class="ws-num">2</b></span></p>
+            <div class="ws-btns"><span class="ws-btn ws-btn-blue">Don’t run</span></div>
+          </div>
+          <div class="ws-panel ws-blue">
+            <p class="ws-title">Windows protected your PC</p>
+            <p class="ws-text">Microsoft Defender SmartScreen prevented an unrecognized app from starting. Running this app might put your PC at risk.</p>
+            <p class="ws-text ws-app">App: MemorMe-Setup.exe<br>Publisher: MemorMe’s developer</p>
+            <div class="ws-btns"><span class="ws-mark"><span class="ws-btn ws-btn-blue">Run anyway</span><b class="ws-num">3</b></span><span class="ws-btn ws-btn-blue">Don’t run</span></div>
+          </div>
+        </div>
+        <p class="ws-cap">What the three steps look like, if they come up at all. Your browser’s and Windows’ own wording may differ a little.</p>
+        <p><strong>Blocked, with no Run anyway?</strong> Some newer Windows 11 computers have <span class="ui">Smart App Control</span>, which blocks new apps it doesn’t know yet and offers no way past. Please don’t turn it, or any other protection, off. Write to <a href="mailto:support@memorme.app?subject=Smart%20App%20Control%20blocked%20MemorMe">support@memorme.app</a> and we’ll help you get MemorMe installed.</p>
       </div>
 
       <div class="callout">
@@ -668,7 +776,7 @@
         </tbody>
       </table>
       <p>Every product key includes every feature. There’s no subscription, and photos already in your library are never locked away, even if a key is removed later.</p>
-      <p>Near the limit, <span class="ui">Add photos</span> says how much room is left. If an import won’t all fit, MemorMe asks first: <span class="ui">Bring in the newest</span> ones that fit, <span class="ui">Enter a product key</span>, or <span class="ui">Pick a smaller folder</span>. The rest stay where they are; nothing is moved or deleted.</p>
+      <p>Near the limit, <span class="ui">Add photos</span> says how much room is left. If an import won’t all fit, MemorMe asks first: <span class="ui">Import the newest</span> ones that fit, <span class="ui">Enter a product key</span>, or <span class="ui">Pick a smaller folder</span>. The rest stay where they are; nothing is moved or deleted.</p>
       <ol class="steps">
         <li>Keys aren’t on sale yet. To ask about one, write to <a href="mailto:support@memorme.app">support@memorme.app</a>.</li>
         <li>Enter it on the Welcome screen with <span class="ui">I have a product key</span>, or any time in <span class="ui">Settings › Help and key</span> with <span class="ui">Enter a product key…</span>. Activating needs the internet once.</li>
@@ -723,7 +831,7 @@
       </div>
 
       <h3>Getting started, in the sidebar</h3>
-      <p>A short <span class="ui">Getting started</span> list waits in the sidebar: <span class="ui">Bring in your photos</span>, <span class="ui">Name 3 people</span> and <span class="ui">Keep a copy on another drive</span> (and <span class="ui">Add your phone</span> with a product key). Each step ticks itself off, whenever you like. No pop-ups, no tours.</p>
+      <p>A short <span class="ui">Getting started</span> list waits in the sidebar: <span class="ui">Import your photos</span>, <span class="ui">Name 3 people</span> and <span class="ui">Keep a copy on another drive</span> (and <span class="ui">Add your phone</span> with a product key). Each step ticks itself off, whenever you like. No pop-ups, no tours.</p>
 
       <h3 id="easier-to-see">Easier to see</h3>
       <p class="purpose">Bigger words and photos, or calmer slideshows, for everyone in the family.</p>
@@ -737,14 +845,14 @@
           <img src="img/settings.webp" alt="Settings: the sections down the left, and Easier to see first, with Text and picture size and Slideshow movement: Calm, Lively or Still." loading="lazy" width="2000" height="1251">
           <span class="zoom-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M11 8.5v5M8.5 11h5"/></svg><span>Enlarge</span></span>
         </button>
-        <figcaption>Settings in six plain sections: Easier to see, Keep photos safe, Phones and TVs, Reminders, What it looks for, and Help and key.</figcaption>
+        <figcaption>Settings in six plain sections: Easier to see, Keep photos safe, Phones, TVs and family, Reminders, Privacy and smart features, and Help and key.</figcaption>
       </figure>
     </section>
 
     <!-- ======================= 4 IMPORT ======================= -->
     <section class="chapter" id="import" aria-labelledby="import-title">
       <div class="kicker">Chapter 4</div>
-      <h2 id="import-title">Bringing in your photos</h2>
+      <h2 id="import-title">Importing your photos</h2>
       <p class="lead">From anywhere, in any order, as often as you like. MemorMe remembers what it already has, so nothing is added twice.</p>
       <p><span class="ui">Add photos</span> in the sidebar asks one question, <span class="ui">Where are your photos?</span>, with four answers. You can also drag photos or folders anywhere onto the window.</p>
       <figure class="shot">
@@ -758,7 +866,7 @@
       <h3>On this computer, and old drives</h3>
       <ol class="steps">
         <li>Under <span class="ui">On this computer</span>, click <span class="ui">Find my photos</span>. MemorMe looks through your own folders and drives (not Windows or program folders) and lists each folder with photos you don’t have yet, such as <span class="ex">Old photos · On your Desktop</span>. Nothing is moved or changed.</li>
-        <li>Click <span class="ui">Bring them all in</span>, or <span class="ui">Bring in</span> on one folder. An old iPhone backup on this computer gets its own <span class="ui">Bring them in</span> there too.</li>
+        <li>Click <span class="ui">Import them all</span>, or <span class="ui">Import</span> on one folder. An old iPhone backup on this computer gets its own <span class="ui">Import them</span> there too.</li>
         <li>Or click <span class="ui">choose a folder yourself</span> (or <span class="ui">pick single photos</span>). The folders inside it come along.</li>
         <li>When it’s done, it says <span class="ex">Your 1,240 photos are here</span>. Click <span class="ui">See them</span>. Changed your mind? <span class="ui">Undo this import…</span> under <span class="ui">Imported recently</span> takes them out again, into <span class="ui">Recently deleted</span> for 30 days.</li>
       </ol>
@@ -768,18 +876,18 @@
       <ol class="steps">
         <li>Keep MemorMe open. Plug the phone in with its charging cable and unlock it.</li>
         <li>On an iPhone, tap <span class="ui">Trust</span> or <span class="ui">Allow</span>. On Android, choose <span class="ui">File transfer</span> or <span class="ui">Photos</span> if it asks.</li>
-        <li>A card appears in the corner, such as <span class="ex">Bring in the 214 new photos from your iPhone?</span> Click <span class="ui">Bring them in</span>. On an Android phone it also offers the photos people sent you on WhatsApp, Messenger and Telegram, your screenshots and your downloads: tick the ones you want.</li>
+        <li>A card appears in the corner, such as <span class="ex">Import the 214 new photos from your iPhone?</span> Click <span class="ui">Import them</span>. On an Android phone it also offers the photos people sent you on WhatsApp, Messenger and Telegram, your screenshots and your downloads: tick the ones you want.</li>
         <li>Keep it plugged in and unlocked until it says you can unplug it. Nothing on the phone is changed.</li>
       </ol>
       <div class="callout">
         <div class="callout-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>Tip</div>
-        <p><strong>iPhone photos or videos that won’t come over?</strong> On the iPhone, open <span class="ui">Settings › Apps › Photos</span> (on iOS 17 or earlier, <span class="ui">Settings › Photos</span>), then <span class="ui">Transfer to Mac or PC</span>, and choose <span class="ui">Keep Originals</span>. It usually lets them through, and it’s faster. If the iPhone can’t send its videos, MemorMe skips them after a few tries, brings in the photos, and says how to fix it; <span class="ui">Try the videos again</span> brings them in afterwards.</p>
+        <p><strong>iPhone photos or videos that won’t come over?</strong> On the iPhone, open <span class="ui">Settings › Apps › Photos</span> (on iOS 17 or earlier, <span class="ui">Settings › Photos</span>), then <span class="ui">Transfer to Mac or PC</span>, and choose <span class="ui">Keep Originals</span>. It usually lets them through, and it’s faster. If the iPhone can’t send its videos, MemorMe skips them after a few tries, imports the photos, and says how to fix it; <span class="ui">Try the videos again</span> imports them afterwards.</p>
       </div>
 
       <h3 id="icloud-photos">iPhone photos in iCloud</h3>
       <p>Do you use iCloud Photos? Then your iPhone may keep only small previews of many photos and videos, and the originals live in iCloud (that’s what <span class="ui">Optimize iPhone Storage</span> does). Over a cable, an iPhone only shares what is fully on the phone, so MemorMe can find <span class="ex">Nothing new</span> while the Photos app shows new photos. When that happens, the phone card says <span class="ui">Using iCloud Photos?</span> once, with the two ways to get everything:</p>
       <ul>
-        <li><strong>iCloud Photos on this computer</strong> (the easiest): install Apple’s free <span class="ui">iCloud for Windows</span> from the Microsoft Store, sign in, and turn on <span class="ui">Photos</span>. It keeps your whole iCloud Photos library in a folder here (<span class="ui">Pictures › iCloud Photos › Photos</span>). In <span class="ui">Add photos</span>, open <span class="ui">iPhone / iCloud</span> (or click <span class="ui">Use iCloud Photos on this computer</span> on the phone card) and click <span class="ui">Bring in iCloud Photos</span>. It becomes a <a href="#recurring-import">recurring import</a>, so new iPhone photos keep coming in by themselves while MemorMe is open. The first time can take a while: photos kept only in iCloud are downloaded first, a small batch at a time, and MemorMe frees the space again after each batch so your drive doesn’t fill up. Shared albums are other people’s photos and are left out.</li>
+        <li><strong>iCloud Photos on this computer</strong> (the easiest): install Apple’s free <span class="ui">iCloud for Windows</span> from the Microsoft Store, sign in, and turn on <span class="ui">Photos</span>. It keeps your whole iCloud Photos library in a folder here (<span class="ui">Pictures › iCloud Photos › Photos</span>). In <span class="ui">Add photos</span>, open <span class="ui">iPhone / iCloud</span> (or click <span class="ui">Use iCloud Photos on this computer</span> on the phone card) and click <span class="ui">Import iCloud Photos</span>. It becomes a <a href="#recurring-import">recurring import</a>, so new iPhone photos keep coming in by themselves while MemorMe is open. The first time can take a while: photos kept only in iCloud are downloaded first, a small batch at a time, and MemorMe frees the space again after each batch so your drive doesn’t fill up. Shared albums are other people’s photos and are left out.</li>
         <li><strong>Keep the originals on the iPhone</strong>: on the iPhone, open <span class="ui">Settings › [your name] › iCloud › Photos</span> and choose <span class="ui">Download and Keep Originals</span> (on newer iPhones it’s under <span class="ui">iPhone Storage</span>). It needs enough free space on the iPhone and Wi-Fi, and can take a while. Then plug the iPhone in again.</li>
       </ul>
       <p>Photos keep the date the camera saved in them, and Live Photos stay together (the photo and its short video).</p>
@@ -787,7 +895,7 @@
       <h3>Camera cards, discs and USB sticks</h3>
       <ol class="steps">
         <li>Put the memory card in the card reader (or plug the camera in and turn it on), or put in a CD, DVD or USB stick.</li>
-        <li>MemorMe asks first, for example <span class="ex">SD card · 312 new photos and videos (2.1 GB). Bring them in?</span> Click <span class="ui">Bring them in</span>.</li>
+        <li>MemorMe asks first, for example <span class="ex">SD card · 312 new photos and videos (2.1 GB). Import them?</span> Click <span class="ui">Import them</span>.</li>
         <li>When it says <span class="ui">You can safely remove the card.</span>, take it out. Nothing on it is changed.</li>
       </ol>
 
@@ -798,7 +906,7 @@
       <p class="purpose">Some folders get new photos on their own, like an iCloud Photos, OneDrive or Dropbox folder. MemorMe can keep watching one, so new photos come in by themselves while MemorMe is open.</p>
       <ol class="steps">
         <li>Under <span class="ui">Recurring import</span>, click <span class="ui">Choose the folder</span>, then <span class="ui">Add a folder…</span>. If MemorMe spots a likely folder, it suggests it: <span class="ui">Make it recurring</span>, or <span class="ui">Not this one</span>. <span class="ui">Find my photos</span> offers <span class="ui">Make it recurring</span> on folders that keep filling, too.</li>
-        <li>Each folder says how it’s doing, such as <span class="ex">Watching · last new photos yesterday · 1,204 photos brought in from here</span>. <span class="ui">Pause</span>, <span class="ui">Resume</span> or <span class="ui">Remove</span> it any time; the photos already brought in stay in your library.</li>
+        <li>Each folder says how it’s doing, such as <span class="ex">Watching · last new photos yesterday · 1,204 photos imported from here</span>. <span class="ui">Pause</span>, <span class="ui">Resume</span> or <span class="ui">Remove</span> it any time; the photos already imported stay in your library.</li>
         <li>Photos kept only online (in iCloud, OneDrive or Dropbox) are left there unless you click <span class="ui">Download them too</span>.</li>
       </ol>
       <figure class="shot">
@@ -806,14 +914,14 @@
           <img src="img/recurring-import.webp" alt="Recurring imports: a folder MemorMe keeps watching, with how many photos came in from it and Pause and Remove beside it, and Add a folder below." loading="lazy" width="1600" height="786">
           <span class="zoom-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M11 8.5v5M8.5 11h5"/></svg><span>Enlarge</span></span>
         </button>
-        <figcaption>A recurring import brings in what’s new whenever something lands in the folder.</figcaption>
+        <figcaption>A recurring import picks up what’s new whenever something lands in the folder.</figcaption>
       </figure>
 
       <h3>Google Photos, iCloud and other services</h3>
       <ol class="steps">
         <li>Under <span class="ui">In an online account</span>, click <span class="ui">Pick the service</span>, then the tile for where your photos are: <span class="ui">Google Photos</span>, <span class="ui">iPhone / iCloud</span>, <span class="ui">Facebook</span>, <span class="ui">Instagram</span>, <span class="ui">Amazon Photos</span>, or <span class="ui">More places</span> for Snapchat, Shutterfly, Flickr and others.</li>
         <li>Follow its short guide to download a copy of your photos. Google can even make a new copy every two months, with only the photos that are new.</li>
-        <li>MemorMe notices the download in your Downloads folder and brings the photos in, with their real dates, places and captions.</li>
+        <li>MemorMe notices the download in your Downloads folder and imports the photos, with their real dates, places and captions.</li>
       </ol>
 
       <h3>Chats, email and other ways</h3>
@@ -822,10 +930,10 @@
 
       <h3 id="came-from">Where each photo came from</h3>
       <p class="purpose">Every photo remembers how it got into your library.</p>
-      <p>Open a photo and look under <span class="ui">More details</span> for <span class="ui">Came from</span>: <span class="ex">From “Holiday 2019”</span>, <span class="ex">iPhone, over USB</span>, <span class="ex">Google Photos download</span>, <span class="ex">A print scanned with the phone</span> or <span class="ex">Sent from another computer at home</span>, with the day it came in. Once people on this computer have added their names, it says who brought it in, too. Click it to see everything that import brought in.</p>
+      <p>Open a photo and look under <span class="ui">More details</span> for <span class="ui">Came from</span>: <span class="ex">From “Holiday 2019”</span>, <span class="ex">iPhone, over USB</span>, <span class="ex">Google Photos download</span>, <span class="ex">A print scanned with the phone</span> or <span class="ex">Sent from another computer at home</span>, with the day it came in. Once people on this computer have added their names, it says who imported it, too. Click it to see everything that import added.</p>
       <figure class="shot">
         <button type="button" class="shot-frame" aria-label="Enlarge the picture of a photo's details">
-          <img src="img/photo-details.webp" alt="A photo open in the viewer, with its details on the right, and under More details, Came from: the folder it was brought in from and the day." loading="lazy" width="2000" height="1251">
+          <img src="img/photo-details.webp" alt="A photo open in the viewer, with its details on the right, and under More details, Came from: the folder it was imported from and the day." loading="lazy" width="2000" height="1251">
           <span class="zoom-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M11 8.5v5M8.5 11h5"/></svg><span>Enlarge</span></span>
         </button>
         <figcaption>A photo’s details: the date, place and people first, then <span class="ui">More details</span>. Press <kbd>I</kbd> to hide or show them.</figcaption>
@@ -846,7 +954,7 @@
     <section class="chapter" id="scans" aria-labelledby="scans-title">
       <div class="kicker">Chapter 5</div>
       <h2 id="scans-title">Old prints and scans</h2>
-      <p class="lead">Scan with the software that came with your scanner, save into a folder, and bring that folder in. Or scan prints with your phone. MemorMe takes it from there.</p>
+      <p class="lead">Scan with the software that came with your scanner, save into a folder, and import that folder. Or scan prints with your phone. MemorMe takes it from there.</p>
 
       <h3>Several prints on one scan</h3>
       <ol class="steps">
@@ -867,7 +975,7 @@
           <ol class="legend">
             <li><b>1</b><span>An outline for each print found</span></li>
             <li><b>2</b><span>Leave one out</span></li>
-            <li><b>3</b><span>Split. The whole scan is kept under <span class="ui">Put away › Hidden</span>, unless you tick <span class="ui">Keep the whole scan in the Library too</span>.</span></li>
+            <li><b>3</b><span>Split. The whole scan is kept under <span class="ui">Tucked away › Hidden</span>, unless you tick <span class="ui">Keep the whole scan in the Library too</span>.</span></li>
           </ol>
         </figcaption>
       </figure>
@@ -943,7 +1051,7 @@
 
       <div class="callout">
         <div class="callout-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>Tip</div>
-        <p><strong>For a big box, do one envelope at a time:</strong> scan, bring in, split, date, then pin the batch with <span class="ui">Place on map…</span>.</p>
+        <p><strong>For a big box, do one envelope at a time:</strong> scan, import, split, date, then pin the batch with <span class="ui">Place on map…</span>.</p>
       </div>
     </section>
 
@@ -957,7 +1065,7 @@
       <ol class="steps">
         <li>Type into the search box at the top of the <span class="ui">Library</span>: <span class="ex">beach at sunset</span>, <span class="ex">Christmas 2022</span>, <span class="ex">Grandma and Sam at the zoo</span>. Words in photos count too: <span class="ex">lakeview diner</span> finds the diner’s sign.</li>
         <li>Narrow it down: click the heart in the search box for <span class="ui">Favorites</span>, or open <span class="ui">View</span> for photos or videos only, the order and the thumbnail size. Click into the box to see your tags.</li>
-        <li>What you found is a group like any other, with <span class="ui">Play</span>, <span class="ui">Send</span> and <span class="ui">Make</span>. <span class="ui">Save this search</span> keeps it as a smart album that fills itself: photos you bring in later that match join it on their own.</li>
+        <li>What you found is a group like any other, with <span class="ui">Play</span>, <span class="ui">Send</span> and <span class="ui">Make</span>. <span class="ui">Save this search</span> keeps it as a smart album that fills itself: photos you import later that match join it on their own.</li>
       </ol>
       <p>Nothing found? MemorMe says why, and suggests something close.</p>
       <figure class="shot">
@@ -1029,7 +1137,7 @@
         <li><span class="ui">Events</span> sorts photos into the days and outings they belong to, and days away into <span class="ui">Trips</span>. Every event, trip, album and person has the same buttons at the top: <span class="ui">Play</span>, <span class="ui">Send</span>, <span class="ui">Make</span> and <span class="ui">More</span>.</li>
         <li>The heart marks a favorite: click it, or press <kbd>F</kbd>.</li>
         <li><span class="ui">Albums</span> keeps <span class="ui">Favorites</span> first, then your smart albums (saved searches) and your own. Select photos and choose <span class="ui">Add to album</span> (<kbd>A</kbd> in the viewer). <span class="ui">New</span> makes an album: name it, then pick its photos.</li>
-        <li>Right-click any photo, or select several, for everything else: the date, the place, the event, tags, turning it, and <span class="ui">Make</span> and <span class="ui">Put away</span>.</li>
+        <li>Right-click any photo, or select several, for everything else: the date, the place, the event, tags, turning it, and <span class="ui">Make</span> and <span class="ui">Tuck away</span>.</li>
       </ul>
 
       <h3 id="tidy-up">Tidy up</h3>
@@ -1043,18 +1151,18 @@
         <figcaption>The sparkle marks what MemorMe guessed. It could be wrong, so it asks.</figcaption>
       </figure>
 
-      <h3 id="put-away">Put away</h3>
+      <h3 id="put-away">Tucked away</h3>
       <p class="purpose">The photos kept out of the way, one tab each. It always opens on <span class="ui">Documents</span>.</p>
       <ul class="facts">
         <li><span class="ui">Documents</span>: screenshots and receipts, kept out of your memories but still in search. MemorMe suggests ones that look like documents; one click puts one back.</li>
         <li><span class="ui">Hidden</span>: out of everything, still on this computer (and still using its space).</li>
         <li><span class="ui">Private</span>: only you, with your PIN. The first time, <span class="ui">Make private…</span> asks for your name and a PIN of 4 to 12 numbers. It keeps the photos from other people using MemorMe, but it doesn’t lock the files themselves.</li>
-        <li><span class="ui">Recently deleted</span>: gone in 30 days unless you put them back, with their people, places and notes.</li>
       </ul>
-      <p>To put a photo away, right-click it and look under <span class="ui">Put away</span>: <span class="ui">Hide</span>, <span class="ui">Make private…</span>, <span class="ui">Move to Documents</span> or <span class="ui">Delete</span>.</p>
+      <p>To tuck a photo away, right-click it and look under <span class="ui">Tuck away</span>: <span class="ui">Hide</span>, <span class="ui">Make private…</span>, <span class="ui">Move to Documents</span> or <span class="ui">Delete</span>.</p>
+      <p id="recently-deleted"><span class="ui">Recently deleted</span> is in <span class="ui">History</span> (the clock button in the bottom-right corner): click <span class="ui">Recently deleted</span> at the top. What you delete waits there for 30 days, with its people, places and notes, then it’s deleted for good. Each delete is also a line in History, such as <em>Deleted 12 photos</em>, with <span class="ui">Restore</span>.</p>
       <figure class="shot">
-        <button type="button" class="shot-frame" aria-label="Enlarge the picture of Put away">
-          <img src="img/put-away.webp" alt="Put away on its Documents tab: the tabs Documents, Hidden and Recently deleted, a line saying what Documents means, and screenshots and receipts kept there." loading="lazy" width="2000" height="903">
+        <button type="button" class="shot-frame" aria-label="Enlarge the picture of Tucked away">
+          <img src="img/put-away.webp" alt="Tucked away on its Documents tab: a line saying what Documents means, and screenshots and receipts kept there." loading="lazy" width="2000" height="903">
           <span class="zoom-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M11 8.5v5M8.5 11h5"/></svg><span>Enlarge</span></span>
         </button>
         <figcaption>Each tab says in one line what it means.</figcaption>
@@ -1090,7 +1198,7 @@
         <li><span class="ui">Kept and made</span>: one shelf for everything you kept: collages, videos, photo books and gifts, letters, Then and now and the stories you recorded. Any collage can be kept, not only today’s. A book opens in your PDF app; <span class="ui">Show in folder</span> shows where it was saved.</li>
         <li><span class="ui">Make something</span>: a video, a photo book, a holiday card, a calendar with the family’s birthdays, a recipe book, a kids’ art book, a sealed letter, a Story session, Party mode, a game, and Then and now.</li>
       </ul>
-      <p>At the top, <span class="ui">Play</span> has <span class="ui">Start the memories show</span> and <span class="ui">Your favorites</span>, and <span class="ui">Games</span> is beside it.</p>
+      <p>At the top, <span class="ui">Play</span> has <span class="ui">Start the memory show</span> and <span class="ui">Your favorites</span>, and <span class="ui">Games</span> is beside it.</p>
       <figure class="shot">
         <button type="button" class="shot-frame" aria-label="Enlarge the picture of Memories">
           <img src="img/memories.webp" alt="The Memories screen: Today with On this day, Your years as a row of year tiles, Kept and made, and Make something, with Play and Games at the top." loading="lazy" width="2000" height="1251">
@@ -1171,7 +1279,7 @@
       <h3 id="send-family">Family &amp; friends</h3>
       <p class="purpose">With a product key, send photos to a relative’s own MemorMe, in another home.</p>
       <ol class="steps">
-        <li>Connect once, by code. Give them your <span class="ui">MemorMe code</span> (it’s in <span class="ui">Settings › Phones and TVs</span>, under <span class="ui">Family &amp; friends</span>), or type theirs. They say yes on their side.</li>
+        <li>Connect once, by code. Give them your <span class="ui">MemorMe code</span> (it’s in <span class="ui">Settings › Phones, TVs and family</span>, under <span class="ui">Family &amp; friends</span>), or type theirs. They say yes on their side.</li>
         <li>Then <span class="ui">Family &amp; friends</span> in any Send sheet sends the photos. They arrive as an album that the other family says yes to first. An album goes as itself; anything else becomes an album named for it.</li>
         <li>What they send you waits in <span class="ui">Albums</span> for your yes.</li>
       </ol>
@@ -1182,7 +1290,7 @@
       <ol class="steps">
         <li>Pick some photos (or open an event, an album or On this day), click <span class="ui">Send</span>, then <span class="ui">Set up a TV</span> at the top.</li>
         <li>On the TV, open its web browser, go to the address MemorMe shows, and type the 4-digit code.</li>
-        <li>That’s it. MemorMe remembers the TV, so next time <span class="ui">Show</span> puts the new photos straight on it. Rename a TV, or <span class="ui">Forget this TV</span>, in <span class="ui">Settings › Phones and TVs</span>.</li>
+        <li>That’s it. MemorMe remembers the TV, so next time <span class="ui">Show</span> puts the new photos straight on it. Rename a TV, or <span class="ui">Forget this TV</span>, in <span class="ui">Settings › Phones, TVs and family</span>.</li>
       </ol>
       <p>The TV must be on the same Wi-Fi as this computer, and nothing goes over the internet. The first time, Windows may ask whether MemorMe can use your network: choose <span class="ui">Allow</span> for private networks.</p>
 
@@ -1204,14 +1312,14 @@
 
       <h3>Pair your phone</h3>
       <ol class="steps">
-        <li>On the computer, open <span class="ui">Settings › Phones and TVs</span> and click <span class="ui">Pair a phone</span>.</li>
-        <li>Scan the code with your phone’s camera. On an iPhone, tap <span class="ui">Share › Add to Home Screen</span>, open MemorMe from there, and scan the code again.</li>
+        <li>On the computer, open <span class="ui">Settings › Phones, TVs and family</span> and click <span class="ui">Pair a phone</span>.</li>
+        <li>Scan the code with your phone’s camera. On an iPhone, this step is needed: <span class="ui">Tap ⋯ › Share<svg class="ios-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg> › Add to Home Screen<svg class="ios-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg> › keep Open as Web App on › Add</span>. Then open MemorMe from your Home Screen and scan the code again. (On iOS 18 or earlier, Share is right on Safari’s toolbar, and there’s no Open as Web App switch.)</li>
         <li>Check that your phone shows the same four numbers as the computer, then click <span class="ui">Allow</span>.</li>
         <li>On Android, add MemorMe to your Home Screen when it offers (or choose <span class="ui">Install app</span> in your browser’s menu), so it opens like any other app.</li>
       </ol>
       <figure class="shot narrow">
         <button type="button" class="shot-frame" aria-label="Enlarge the picture of the pairing code">
-          <img src="img/your-phone.webp" alt="Settings, Your phone: three steps, Scan the code, Check the numbers and Paired, the first one now; a large code beside the words Scan this with your phone's camera, and a note that the code works once, for 5 minutes." loading="lazy" width="1664" height="796">
+          <img src="img/your-phone.webp" alt="Settings, Your phone: three steps, Scan the code, Check the numbers and Paired, the first one now; an example code (marked Example, so it can't be scanned) beside the words Scan this with your phone's camera, and a note that the code works once, for 5 minutes." loading="lazy" width="1664" height="796">
           <span class="zoom-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M11 8.5v5M8.5 11h5"/></svg><span>Enlarge</span></span>
         </button>
         <figcaption>Each pairing code works once, for five minutes; <span class="ui">Make a new code</span> gives you another. Up to five phones per computer.</figcaption>
@@ -1221,7 +1329,7 @@
       <ul class="facts">
         <li><strong>Look at everything.</strong> Library, People and Albums (with your events and saved places), search by name, place or year, On this day, today’s collage and birthdays. <span class="ui">▶ Play</span> any event, person or album.</li>
         <li><strong>Send, save or copy</strong> any photo at full quality, and tap the heart to make it a favorite.</li>
-        <li><strong>Add, at home.</strong> On your home Wi‑Fi, <span class="ui">＋ Add</span> on the Library brings in <span class="ui">Photos from this phone</span> (ones already in your library are skipped) and <span class="ui">Scan an old print</span>.</li>
+        <li><strong>Add, at home.</strong> On your home Wi‑Fi, <span class="ui">＋ Add</span> on the Library imports <span class="ui">Photos from this phone</span> (ones already in your library are skipped) and <span class="ui">Scan an old print</span>.</li>
         <li><strong>Then and now.</strong> Open an old photo, tap <span class="ui">⋯ More › Then and now</span>, line the old photo up over the camera, and take the same picture today.</li>
       </ul>
       <p>Editing, deleting and organizing happen on the computer, so nothing is lost by accident. <span class="ui">Free up space on this phone</span>, in the same <span class="ui">＋ Add</span> sheet, checks which photos on the phone are safe to delete because they’re in your library and in a <a href="#safe">second copy</a>. MemorMe never deletes anything on the phone itself.</p>
@@ -1260,7 +1368,7 @@
       <div class="callout note">
         <div class="callout-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><path d="M12 7.5h.01"/></svg>Good to know</div>
         <ul>
-          <li>The computer must be on, awake and running MemorMe. Turn on <span class="ui">Keep MemorMe ready for my phone, even after I close it</span> in <span class="ui">Settings › Phones and TVs</span>: closing the window is then fine, MemorMe waits near the clock, starts when you sign in, and keeps the computer awake while it’s plugged in.</li>
+          <li>The computer must be on, awake and running MemorMe. Turn on <span class="ui">Keep MemorMe ready for my phone, even after I close it</span> in <span class="ui">Settings › Phones, TVs and family</span>: closing the window is then fine, MemorMe waits near the clock, starts when you sign in, and keeps the computer awake while it’s plugged in.</li>
           <li><strong>After a restart, before you sign in</strong> (Windows): turn on <span class="ui">Keep serving my phone when nobody is signed in to this computer</span>, under the switch above. After a restart, a power cut or an update of Windows, MemorMe then starts by itself before anyone signs in, with no window, and steps aside when you open it. It asks for your <strong>Windows password</strong> once: the password of your Windows account (with a Microsoft account, that account’s password), not your PIN, fingerprint or face. Windows needs it to start MemorMe before you sign in, and keeps it itself (in Task Scheduler); MemorMe never keeps it. Windows then asks for permission; on an account that isn’t an administrator, an administrator types their password. If you change your Windows password later, MemorMe says so and <span class="ui">Fix it</span> asks for the new one. A library on a network drive can’t be reached before you sign in.</li>
           <li><span class="ui">Data Saving Mode</span>, in MemorMe’s Settings on the phone, keeps mobile data small.</li>
           <li>The relay allows 20 GB a month for each product key. Past that, full-size photos load only on the same Wi‑Fi as the computer. At home there’s no limit.</li>
@@ -1276,10 +1384,10 @@
       <h2 id="family-title">Computers at home</h2>
       <p class="lead">One library for the whole household: up to five computers at home share the photos on one drive, over your home network only.</p>
       <ol class="steps">
-        <li>On the computer with the drive, open <span class="ui">Settings › Phones and TVs</span>, turn on the switch under <span class="ui">Computers at home</span>, and click <span class="ui">Turn on sharing</span>. If Windows asks whether MemorMe may use your network, choose <span class="ui">Allow</span>.</li>
+        <li>On the computer with the drive, open <span class="ui">Settings › Phones, TVs and family</span>, turn on the switch under <span class="ui">Computers at home</span>, and click <span class="ui">Turn on sharing</span>. If Windows asks whether MemorMe may use your network, choose <span class="ui">Allow</span>.</li>
         <li>Click <span class="ui">Add a computer</span>. It shows a 6-digit joining code.</li>
         <li>On the other computer, choose <span class="ui">Use photos from another computer at home</span> on the Welcome screen. It asks for the library’s product key first (the one on the computer with the drive), then finds the library and asks for the code. A library and the computers that use it share one product key (up to 5 computers).</li>
-        <li>Keep both on the same home network with MemorMe open. Each computer asks <span class="ui">Who uses this computer?</span>, so the photos brought in there are marked as theirs.</li>
+        <li>Keep both on the same home network with MemorMe open. Each computer asks <span class="ui">Who uses this computer?</span>, so the photos imported there are marked as theirs.</li>
       </ol>
       <figure class="shot narrow">
         <button type="button" class="shot-frame" aria-label="Enlarge the picture of the Computers at home settings">
@@ -1288,13 +1396,13 @@
         </button>
         <figcaption>The computer with the drive lists every computer at home that uses the library. <span class="ui">Remove</span> frees a place; that computer’s photos and changes stay in the library.</figcaption>
       </figure>
-      <p>Everyone can then look, name, tidy up and bring photos in from their own computer. Photos brought in on another computer go straight to the one with the drive, and nothing goes through the internet. Faces and MemorMe’s other work happen there too, so the other computers don’t need to be fast. If the computer with the drive is off, the others say the library is resting and wait for it. Meanwhile, <span class="ui">This computer</span> on that screen still lets you manage your product key, check for updates, report a problem or stop using that library.</p>
+      <p>Everyone can then look, name, tidy up and import photos from their own computer. Photos imported on another computer go straight to the one with the drive, and nothing goes through the internet. Faces and MemorMe’s other work happen there too, so the other computers don’t need to be fast. If the computer with the drive is off, the others say the library is resting and wait for it. Meanwhile, <span class="ui">This computer</span> on that screen still lets you manage your product key, check for updates, report a problem or stop using that library.</p>
       <p><b>One key per library.</b> The library belongs to the <a href="#free-vs-key">product key</a> of the computer with the drive, and every computer that uses it has that same key (it covers up to 5 computers). If a computer’s key is removed or changed to another one, it stops using the library at once and says <span class="ui">This library belongs to a different product key</span>: enter the library’s key there to carry on, or start its own library. On the computer with the drive, that computer shows <span class="ui">Needs this library’s key</span> until then. If the key moves away from the computer with the drive, it can’t share the library any more.</p>
 
       <h3 id="friends">Family &amp; friends in other homes</h3>
       <p class="purpose">Relatives in another house who also use MemorMe can send each other albums, straight from computer to computer.</p>
       <ol class="steps">
-        <li>Open <span class="ui">Settings › Phones and TVs</span>. Under <span class="ui">Family &amp; friends</span> is <span class="ui">Your MemorMe code</span>, shaped like <span class="ex nowrap">MMB‑XXXXX‑XXXXX</span>, with <span class="ui">Copy</span> and <span class="ui">Email it</span>. It isn’t your product key, and it’s safe to share.</li>
+        <li>Open <span class="ui">Settings › Phones, TVs and family</span>. Under <span class="ui">Family &amp; friends</span> is <span class="ui">Your MemorMe code</span>, shaped like <span class="ex nowrap">MMB‑XXXXX‑XXXXX</span>, with <span class="ui">Copy</span> and <span class="ui">Email it</span>. It isn’t your product key, and it’s safe to share.</li>
         <li>Click <span class="ui">Send and get albums…</span>, type their code under <span class="ui">Connect with a family</span>, and click <span class="ui">Connect</span>. They click <span class="ui">Yes, connect</span> the next time they open MemorMe.</li>
         <li>To send, select some photos, or open an album or an event, and choose <span class="ui">Send</span>, then <span class="ui">Family &amp; friends</span>, then <span class="ui">Send it here</span> beside their name. Photos that aren’t an album yet become one, named by you and kept in your Albums too.</li>
         <li>They choose <span class="ui">Add to my albums</span> or <span class="ui">No thanks</span>. A yes brings the photos straight to their computer, as an album that says who sent it.</li>
@@ -1311,7 +1419,7 @@
       <h3 id="originals">What protects you every day</h3>
       <ul class="facts">
         <li><strong>Originals are never changed.</strong> Every photo is copied in exactly as it was. Turns, crops, fixes, names and dates are kept beside it, never written into it.</li>
-        <li><strong>Put away › Recently deleted</strong> keeps what you delete for 30 days.</li>
+        <li><strong>Recently deleted</strong>, at the top of <strong>History</strong>, keeps what you delete for 30 days.</li>
         <li><strong>History</strong> lists every change with an undo: the round button in the bottom-right corner, or <kbd>Ctrl</kbd>+<kbd>H</kbd>. <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes the newest.</li>
         <li><strong>A plain folder.</strong> Your library is your original files, with their details saved beside them in a form other programs can read.</li>
       </ul>
@@ -1344,7 +1452,7 @@
       <h3 id="away">A copy away from home</h3>
       <p class="purpose">A relative in another house who also uses MemorMe keeps a locked copy of your library, so a fire or flood at home can’t take everything.</p>
       <ol class="steps">
-        <li>Ask them for their <strong>MemorMe code</strong>, shaped like <span class="ex nowrap">MMB‑XXXXX‑XXXXX</span>. They find it in <span class="ui">Settings › Phones and TVs › Family &amp; friends</span>. It isn’t a product key, and it’s safe to share.</li>
+        <li>Ask them for their <strong>MemorMe code</strong>, shaped like <span class="ex nowrap">MMB‑XXXXX‑XXXXX</span>. They find it in <span class="ui">Settings › Phones, TVs and family › Family &amp; friends</span>. It isn’t a product key, and it’s safe to share.</li>
         <li>In <span class="ui">Settings › Keep photos safe</span>, under <span class="ui">A copy away from home</span>, click <span class="ui">Ask someone to keep a copy…</span>, type their code, add a note so they know it’s you, and click <span class="ui">Ask</span>.</li>
         <li>They say yes the next time they open MemorMe, give it room, and choose a folder for it. An ask waits up to 60 days, and they can ask you to keep a copy of theirs in the same step.</li>
         <li>Make your <strong>recovery key</strong>: 12 words, shown only once. Print it or save it, keep it away from this computer, and tick <span class="ui">I’ve printed it or saved it somewhere safe</span>. It’s the only way to open your copy.</li>
@@ -1357,7 +1465,7 @@
     <section class="chapter" id="privacy" aria-labelledby="privacy-title">
       <div class="kicker">Chapter 12</div>
       <h2 id="privacy-title">Privacy in plain words</h2>
-      <p class="lead">Your photos stay on your computer unless you send them. MemorMe only moves them by itself locked: to your other computers at home, your paired phone, and a copy away from home. This is everything MemorMe ever sends; in the app, see <span class="ui">Settings › What it looks for › What MemorMe sends</span>.</p>
+      <p class="lead">Your photos stay on your computer unless you send them. MemorMe only moves them by itself locked: to your other computers at home, your paired phone, and a copy away from home. This is everything MemorMe ever sends; in the app, see <span class="ui">Settings › Privacy and smart features › What MemorMe sends</span>.</p>
       <table class="sends cards-sm">
         <caption class="sr">What MemorMe sends, when, and what is never in it</caption>
         <thead><tr><th scope="col">When</th><th scope="col">What goes out</th><th scope="col">To</th><th scope="col">Never in it</th></tr></thead>
@@ -1369,7 +1477,7 @@
           <tr><th scope="row">You use search or faces for the first time</th><td data-label="What goes out">A one-time download of MemorMe’s photo-search and face helpers (about 650 MB)</td><td data-label="To">The model hosts</td><td data-label="Never in it">Your photos</td></tr>
           <tr><th scope="row">You send a report</th><td data-label="What goes out">What you wrote, the app version, your key or an anonymous computer code, and a screenshot only if you add one</td><td data-label="To">MemorMe’s server</td><td data-label="Never in it">Your photos, unless you add a screenshot</td></tr>
           <tr><th scope="row">You show photos on a TV, or hold a party</th><td data-label="What goes out">The photos you chose, as previews; the party’s photos, to guests who scanned its code</td><td data-label="To">The TV or the guests’ phones, over your home Wi‑Fi only</td><td data-label="Never in it">Your other photos</td></tr>
-          <tr class="group"><th colspan="4" scope="colgroup">Only if you turn it on<small><span class="ui">Look up places on the internet</span>, in <span class="ui">Settings › What it looks for</span>, off at first.</small></th></tr>
+          <tr class="group"><th colspan="4" scope="colgroup">Only if you turn it on<small><span class="ui">Look up places on the internet</span>, in <span class="ui">Settings › Privacy and smart features</span>, off at first.</small></th></tr>
           <tr><th scope="row">You search for a place or look up an address, or MemorMe names an event after where it was</th><td data-label="What goes out">The place you typed, a pin’s coordinates, or the middle of an event’s photos (never for events at home or at work)</td><td data-label="To">OpenStreetMap’s place services</td><td data-label="Never in it">The photos themselves</td></tr>
           <tr class="group"><th colspan="4" scope="colgroup">Only with a product key</th></tr>
           <tr><th scope="row">MemorMe starts, and every few hours after</th><td data-label="What goes out">This computer’s MemorMe code details: a lock key, a name (your product key’s name and this computer’s, shown to people you connect with) and a scrambled form of your internet address, never the address itself</td><td data-label="To">MemorMe’s server</td><td data-label="Never in it">Your photos, file names</td></tr>
@@ -1403,7 +1511,7 @@
       <div class="problems">
         <div class="problem">
           <h3>The phone says it can’t reach the computer</h3>
-          <p>Check the computer is on and MemorMe is running near the clock. Turn on <span class="ui">Keep MemorMe ready for my phone, even after I close it</span> in <span class="ui">Settings › Phones and TVs</span>, so it keeps running and doesn’t sleep while you’re out. If the computer restarted while you were out, turn on <span class="ui">Keep serving my phone when nobody is signed in to this computer</span> too (Windows). If it still won’t connect, open <span class="ui">Connection details</span> at the end of Help on the phone.</p>
+          <p>Check the computer is on and MemorMe is running near the clock. Turn on <span class="ui">Keep MemorMe ready for my phone, even after I close it</span> in <span class="ui">Settings › Phones, TVs and family</span>, so it keeps running and doesn’t sleep while you’re out. If the computer restarted while you were out, turn on <span class="ui">Keep serving my phone when nobody is signed in to this computer</span> too (Windows). If it still won’t connect, open <span class="ui">Connection details</span> at the end of Help on the phone.</p>
         </div>
         <div class="problem">
           <h3>The phone can’t add photos or scan prints</h3>
@@ -1442,8 +1550,9 @@
       <h3>How updates arrive</h3>
       <p>There’s nothing to download by hand. MemorMe checks for a new version when it starts and every six hours, and downloads it in the background.</p>
       <ol class="steps">
-        <li>When it’s ready, a note says <span class="ui">A new version of MemorMe is ready. Restart now, or it updates the next time you close MemorMe.</span> <span class="ui">What’s new</span> shows what changed.</li>
-        <li>Click <span class="ui">Restart now</span>, or <span class="ui">Not now</span>: the update then installs the next time MemorMe closes.</li>
+        <li>When it’s ready, a note says <span class="ui">A new version of MemorMe is ready.</span> <span class="ui">What’s new</span> shows what changed.</li>
+        <li>Click <span class="ui">Restart to update</span>. MemorMe closes and opens again by itself in about a minute. If it hasn’t opened after two minutes, open it from the Start menu.</li>
+        <li>Or click <span class="ui">Not now</span>: the update then installs the next time you close MemorMe. If MemorMe keeps running near the clock for your phone, closing the window doesn’t update it; choose <span class="ui">Restart to update</span> when it suits you (also in the menu of its icon near the clock).</li>
       </ol>
 
       <h3>Uninstalling</h3>
@@ -1514,14 +1623,14 @@
         <div><dt>Map</dt><dd>Your photos as pins, Where was this? for photos without a place, and saved places</dd></div>
         <div><dt>Events</dt><dd>Days, outings, trips</dd></div>
         <div><dt>Albums</dt><dd>Favorites, your albums, and what you kept from MemorMe</dd></div>
-        <div><dt>Add photos</dt><dd>Bring photos in from anywhere, once or as a Recurring import</dd></div>
+        <div><dt>Add photos</dt><dd>Import photos from anywhere, once or as a Recurring import</dd></div>
         <div><dt>Tidy up</dt><dd>What MemorMe found, waiting for your yes (a dot when something is new)</dd></div>
-        <div><dt>Put away</dt><dd>Documents, Hidden, Private and Recently deleted (30 days to change your mind)</dd></div>
+        <div><dt>Tucked away</dt><dd>Documents, Hidden and Private</dd></div>
         <div><dt>Help</dt><dd>The user guide, keyboard shortcuts, Report a problem, What’s new</dd></div>
-        <div><dt>Settings</dt><dd>Easier to see, Keep photos safe, Phones and TVs, Reminders, What it looks for, Help and key; Search settings finds any setting</dd></div>
+        <div><dt>Settings</dt><dd>Easier to see, Keep photos safe, Phones, TVs and family, Reminders, Privacy and smart features, Help and key; Search settings finds any setting</dd></div>
         <div><dt>Your library’s name</dt><dd>Show in File Explorer, Keep a copy…, Open a different library…</dd></div>
       </dl>
-      <p class="fine" style="margin-top:16px"><span class="ui">History</span>, every change with an undo, is the round button in the bottom-right corner (<kbd>Ctrl</kbd>+<kbd>H</kbd>). For the first week, a <span class="ui">Getting started</span> line in the sidebar holds a few first steps; each one ticks itself off.</p>
+      <p class="fine" style="margin-top:16px"><span class="ui">History</span>, every change with an undo, is the round button in the bottom-right corner (<kbd>Ctrl</kbd>+<kbd>H</kbd>). <span class="ui">Recently deleted</span> (30 days to change your mind) is at the top of it. For the first week, a <span class="ui">Getting started</span> line in the sidebar holds a few first steps; each one ticks itself off.</p>
       <p class="fine" style="margin-top:8px">Everything too small? <span class="ui">Settings › Easier to see › Text and picture size</span> makes it bigger.</p>
 
       <h3>Keys worth knowing</h3>
@@ -1544,7 +1653,7 @@
       <p class="fine credits">Sample photos in the screenshots: a demo library of CC0 stock photos from Unsplash (via Wikimedia Commons), by Brooke Cagle, Annie Spratt, Tim Mossholder, Khürt Williams, Bruno Nascimento, Yanko Peyankov, Erik-Jan Leusink, Justin Veenema, Nicolai Berntsen, Rafael Leão, Bagus Ghufron and other photographers, with thanks. The names, dates and places were added for the demo, and the “old prints” were made from the same photos. <a href="img/CREDITS.md">Every photo and its source</a>. Fonts: Fraunces and Source Sans 3, under the SIL Open Font License.</p>
 
       <footer class="foot" id="colophon">
-        <p><span class="wordmark">Memor<span class="me">Me</span></span><span class="sep">·</span><span class="nowrap">Made by Dylan Pranga</span><span class="sep">·</span><span class="nowrap">Help: <a href="mailto:support@memorme.app">support@memorme.app</a></span><span class="sep">·</span><span class="nowrap">Version 0.4.5</span><span class="sep">·</span><a class="nowrap" href="#top">Top ↑</a></p>
+        <p><span class="wordmark">Memor<span class="me">Me</span></span><span class="sep">·</span><span class="nowrap">Made by Dylan Pranga</span><span class="sep">·</span><span class="nowrap">Help: <a href="mailto:support@memorme.app">support@memorme.app</a></span><span class="sep">·</span><span class="nowrap">Version 0.5.0</span><span class="sep">·</span><a class="nowrap" href="#top">Top ↑</a></p>
       </footer>
     </section>
   </main>
@@ -1626,6 +1735,38 @@
     window.addEventListener('afterprint', function () {
       reopened.forEach(function (d) { d.open = false; });
       reopened = [];
+    });
+
+    // "Copy link" (on a phone): the address for the computer, with a line saying what to do next.
+    doc.querySelectorAll('[data-copy]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var text = btn.getAttribute('data-copy');
+        var box = btn.closest('[data-copy-box]');
+        var status = box && box.querySelector('.copy-status');
+        var label = btn.querySelector('[data-copy-label]');
+        function done(ok) {
+          if (status) status.textContent = ok
+            ? 'Copied. Paste it into a message or an email to yourself, then open it on your computer.'
+            : 'Your phone didn’t let this page copy. The address is memorme.app: type it on your computer.';
+          if (ok && label) {
+            label.textContent = 'Copied ✓';
+            clearTimeout(btn._t);
+            btn._t = setTimeout(function () { label.textContent = 'Copy link'; }, 2000);
+          }
+        }
+        function fallback() {
+          var t = doc.createElement('textarea');
+          t.value = text; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+          doc.body.appendChild(t); t.select();
+          var ok = false;
+          try { ok = doc.execCommand('copy'); } catch (e) { ok = false; }
+          doc.body.removeChild(t);
+          return ok;
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(fallback()); });
+        } else done(fallback());
+      });
     });
 
     // A link to something inside a closed part opens it.
