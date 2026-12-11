@@ -25,6 +25,7 @@
   // and moon would be in the sky (at a middle latitude: no location is asked for, nothing is sent), and re-lights the
   // pictures from the sun’s height, blending through golden hour and twilight. It runs here, before the first paint.
   // For checking only: ?t=18:45&doy=172 shows a given time on a given day of the year.
+  document.documentElement.classList.add('js') // with script: things may wait offstage to come in as you scroll
   window.MMSky = (function () {
     var R = Math.PI / 180, root = document.documentElement
     // the sun’s height (degrees) at each look: night, blue hour, dusk, sunset, golden hour, day
@@ -409,10 +410,15 @@
   .things li { margin: 0; }
   .things button {
     font: 600 15px/1.2 var(--sans); color: var(--ink); background: var(--card);
-    border: 1px solid var(--rule-strong); border-radius: 999px; padding: 10px 14px; min-height: 44px; cursor: pointer;
+    border: 1px solid var(--rule-strong); border-radius: 8px; padding: 10px 14px; min-height: 44px; cursor: pointer;
     transition: border-color .15s, background-color .15s;
   }
-  .things button:hover { border-color: var(--gold); background: var(--gold-tint); }
+  /* the gold wash, from the left, on the one you're about to pick */
+  .things button:hover { border-color: var(--gold); background: linear-gradient(100deg, rgba(217, 170, 69, .26), rgba(217, 170, 69, .06) 70%), var(--card); }
+  .things li { animation: rise .4s var(--ease) both; }
+  .things li:nth-child(2) { animation-delay: .03s } .things li:nth-child(3) { animation-delay: .06s } .things li:nth-child(4) { animation-delay: .09s }
+  .things li:nth-child(5) { animation-delay: .12s } .things li:nth-child(6) { animation-delay: .15s } .things li:nth-child(7) { animation-delay: .18s }
+  .things li:nth-child(8) { animation-delay: .21s } .things li:nth-child(9) { animation-delay: .24s }
   .panel-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--rule); }
   .back { font: 600 15px var(--sans); background: none; border: 0; color: var(--plum-text); padding: 10px 0; min-height: 44px; cursor: pointer; }
   .back:hover { color: var(--ink); }
@@ -505,16 +511,77 @@
     .panel { padding: 18px 16px; }
     .panel h2 { font-size: 23px; }
     .more { margin-top: 40px; }
+    .meme-wave { width: 52px; }
     .more ul { grid-template-columns: minmax(0, 1fr); }
     .foot p { display: flex; flex-direction: column; gap: 6px; }
     .foot .sep { display: none; }
   }
 
+  /* ===== A little shine: the gold title catches the light once, and the Play button on hover ===== */
+  .hero h1 .gold {
+    background: linear-gradient(100deg, var(--gold) 0 40%, #fff3c8 50%, var(--gold) 60% 100%) 100% 0 / 250% 100% no-repeat;
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    animation: shine 2.2s .5s var(--ease) both;
+  }
+  .hero h1:hover .gold { animation: shine-again 1.6s var(--ease); }
+  @keyframes shine { from { background-position: 100% 0 } to { background-position: 0 0 } }
+  @keyframes shine-again { from { background-position: 100% 0 } to { background-position: 0 0 } }
+  .play { position: relative; overflow: hidden; }
+  .play::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none; transform: translateX(-120%);
+    background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .45) 50%, transparent 70%);
+  }
+  .play:hover::after { transform: translateX(120%); transition: transform .8s var(--ease); }
+
+  /* ===== A new picture settles in; in Three copies, the copy is carried across town and the copies count off ===== */
+  svg.scene.arrive { animation: arrive .5s var(--ease) both; }
+  @keyframes arrive { from { opacity: 0; transform: scale(1.015) } }
+  #scene-copies.arrive .draw { stroke-dasharray: 1; animation: draw 1.5s .35s var(--sky-ease) both; }
+  @keyframes draw { from { stroke-dashoffset: 1 } to { stroke-dashoffset: 0 } }
+  #scene-copies.arrive .count { transform-box: fill-box; transform-origin: center; animation: count .5s var(--ease) both; }
+  #scene-copies.arrive .count-2 { animation-delay: .45s } #scene-copies.arrive .count-3 { animation-delay: 1.8s }
+  #scene-copies.arrive .lock-pop { animation-delay: 1s; }
+  #scene-copies.arrive .across-flow { animation: flow 1.1s linear infinite, appear .4s 1.7s both; }
+  @keyframes count { from { opacity: 0; scale: .4 } 70% { scale: 1.12 } }
+  @keyframes appear { from { opacity: 0 } }
+
+  /* ===== MeMe, MemorMe's robot: peeking over the monitor at home, and waving goodbye ===== */
+  .meme-peek .mm-rise { animation: peek 1s .5s var(--ease) both; }
+  @keyframes peek { from { transform: translateY(72px) } }
+  .meme-hands { animation: appear .25s 1.2s both; }
+  .mm-eyes { transform-box: fill-box; transform-origin: center; animation: mm-blink 5s 2s infinite; }
+  @keyframes mm-blink { 0%, 93%, 100% { transform: scaleY(1) } 96% { transform: scaleY(.1) } }
+  .meme-peek .mm-head { transform-box: view-box; transform-origin: 57px 80px; animation: mm-look 9s 2s ease-in-out infinite; }
+  @keyframes mm-look { 0%, 40%, 100% { transform: rotate(0) } 50%, 80% { transform: rotate(-6deg) } }
+  .more-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+  .meme-wave { width: 64px; height: auto; flex: none; margin: 0 4px 14px 0; overflow: visible; }
+  .meme-wave.hi .mm-arm-r .mm-up { animation: mm-wave 4s ease-in-out both; }
+  .meme-wave.hi .mm-arm-r .mm-fore { animation: mm-wave-fore 4s ease-in-out both; }
+  .meme-wave.hi .mm-bob { animation: mm-hop 4s ease-in-out both; }
+  /* from hanging down, up beside his head, three waves, and back down (as in the app) */
+  @keyframes mm-wave { 0%, 100% { transform: rotate(10deg) } 20%, 72% { transform: rotate(150deg) } }
+  @keyframes mm-wave-fore { 0%, 100% { transform: rotate(-16deg) } 20% { transform: rotate(30deg) } 32% { transform: rotate(-10deg) } 44% { transform: rotate(34deg) } 56% { transform: rotate(-8deg) } 68% { transform: rotate(24deg) } }
+  @keyframes mm-hop { 0%, 100% { transform: translateY(0) } 12% { transform: translateY(-3px) } 24% { transform: translateY(0) } }
+  .meme-wave:not(.live) .mm-eyes { animation-play-state: paused; }
+
+  /* ===== The guide cards come up as they scroll into view (only with script: without it they're simply there) ===== */
+  .js .reveal { opacity: 0; transform: translateY(14px); transition: opacity .6s var(--ease), transform .6s var(--ease), border-color .15s, box-shadow .2s; }
+  .js .reveal.in { opacity: 1; transform: none; }
+  .js .more li:nth-child(2) .reveal { transition-delay: .08s } .js .more li:nth-child(3) .reveal { transition-delay: .16s } .js .more li:nth-child(4) .reveal { transition-delay: .24s }
+  .js .more a.reveal.in:hover { transform: translateY(-2px); transition-delay: 0s; }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
     .shoot { opacity: 0; }
+    .js .reveal { opacity: 1; transform: none; }
   }
 </style>
+<noscript><style>
+  /* without script: no tabs or story, just the three pictures one under another, with the words beside them */
+  .toolbar, #modes, #story { display: none !important; }
+  svg.scene[hidden] { display: block !important; border-top: 2px solid var(--plum-1); }
+  .panel .eyebrow + p { margin-top: 6px; }
+</style></noscript>
 </head>
 <body id="top">
 <header class="hero">
@@ -525,7 +592,7 @@
     </div>
     <p class="eyebrow-top">The MemorMe guide, in pictures</p>
     <h1>How MemorMe works, <span class="gold">in pictures</span></h1>
-    <p class="lead">Three little scenes: how your phone reaches your photos, what happens at home, and how three copies keep them safe. Tap anything to see more. The sky in them follows your own clock.</p>
+    <p class="lead">Three little scenes: your phone, your home, and the three copies that keep your photos safe. Tap anything to learn more. The sky follows your own clock.</p>
     <div class="toolbar">
       <div class="tabs seg" role="tablist" aria-label="Scenes">
         <button type="button" role="tab" id="tab-connect" aria-controls="scene-connect" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>Your phone</button>
@@ -1128,6 +1195,10 @@
             <circle class="smoke" cx="777" cy="398" r="3.5" fill="#cfc5de" opacity=".2"/>
             <circle class="smoke" cx="781" cy="390" r="4.5" fill="#cfc5de" opacity=".14" style="animation-delay:-3.5s"/>
           </g>
+          <!-- MeMe, MemorMe's robot, peeking over the monitor: the app at work on this computer -->
+          <g class="meme-peek" pointer-events="none" aria-hidden="true">
+            <svg x="530" y="254" width="64" height="74.7" viewBox="0 0 120 140" overflow="visible"><g class="mm-rise"><g><defs><linearGradient id="mmp-shell" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#7c67a6"/><stop offset="0.3" stop-color="#433362"/><stop offset="1" stop-color="#1a1326"/></linearGradient><linearGradient id="mmp-front" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#594879"/><stop offset="1" stop-color="#2c2141"/></linearGradient><radialGradient id="mmp-body" cx="0.3" cy="0.2" r="0.95"><stop offset="0" stop-color="#5b4a7b"/><stop offset="0.55" stop-color="#372a51"/><stop offset="1" stop-color="#1e1630"/></radialGradient><linearGradient id="mmp-metal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1b1428"/><stop offset="0.35" stop-color="#4a3a66"/><stop offset="0.7" stop-color="#2b2040"/><stop offset="1" stop-color="#150f20"/></linearGradient><linearGradient id="mmp-limb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6b5895"/><stop offset="0.45" stop-color="#46375f"/><stop offset="1" stop-color="#281e39"/></linearGradient><radialGradient id="mmp-joint" cx="0.38" cy="0.32" r="0.7"><stop offset="0" stop-color="#6c5894"/><stop offset="1" stop-color="#2d2240"/></radialGradient><radialGradient id="mmp-hand" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="#8f7bbb"/><stop offset="1" stop-color="#4a3a69"/></radialGradient><radialGradient id="mmp-gold" cx="0.36" cy="0.32" r="0.72"><stop offset="0" stop-color="#fff3c8"/><stop offset="0.45" stop-color="#e2b44f"/><stop offset="1" stop-color="#a8771f"/></radialGradient><radialGradient id="mmp-glass" cx="0.42" cy="0.36" r="0.85"><stop offset="0" stop-color="#3e2d5c"/><stop offset="1" stop-color="#1d1530"/></radialGradient><radialGradient id="mmp-glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-opacity="0.55" stop-color="#f0cc78"/><stop offset="1" stop-opacity="0" stop-color="#f0cc78"/></radialGradient><radialGradient id="mmp-bloom" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-opacity="0" stop-color="#f0cc78"/><stop offset="0.5" stop-opacity="0" stop-color="#f0cc78"/><stop offset="0.6" stop-opacity="0.5" stop-color="#f0cc78"/><stop offset="0.74" stop-opacity="0.17" stop-color="#f0cc78"/><stop offset="1" stop-opacity="0" stop-color="#f0cc78"/></radialGradient><radialGradient id="mmp-pool" cx="0.5" cy="0.42" r="0.55"><stop offset="0" stop-opacity="0.62" stop-color="#f0cc78"/><stop offset="0.45" stop-opacity="0.26" stop-color="#f0cc78"/><stop offset="1" stop-opacity="0" stop-color="#f0cc78"/></radialGradient><clipPath id="mmp-clip"><rect x="28" y="34" width="58" height="38" rx="6" fill="#000000"/></clipPath></defs><ellipse cx="59" cy="131.4" rx="31" ry="3.8" fill="rgba(4, 1, 9, 0.42)"/><ellipse cx="58" cy="131" rx="19" ry="1.9" fill="rgba(4, 1, 9, 0.55)"/><g><ellipse cx="57" cy="134" rx="46" ry="9" fill="url(#mmp-pool)" opacity="0.6"/></g><g class="mm-bob"><g><rect x="40" y="117" width="14" height="14" rx="4.5" fill="#3a2c52"/><rect x="62" y="117" width="14" height="14" rx="4.5" fill="#3a2c52"/><rect x="40.5" y="128.4" width="13" height="2.6" rx="1.3" fill="#150f1f"/><rect x="62.5" y="128.4" width="13" height="2.6" rx="1.3" fill="#150f1f"/><path d="M42.5 119.4 L51.5 119.4 M64.5 119.4 L73.5 119.4" fill="#000000" stroke="#f0cc78" stroke-width="1.2" stroke-linecap="round" opacity="0.36"/></g><path d="M34 111 L34 95 A11 11 0 0 1 38.4 86.2 L42.4 83.2 A11 11 0 0 1 49 81 L73 81 A11 11 0 0 1 84 92 L84 108 A11 11 0 0 1 79.6 116.8 L75.6 119.8 A11 11 0 0 1 69 122 L45 122 A11 11 0 0 1 34 111 Z" fill="url(#mmp-shell)"/><rect x="34" y="84" width="46" height="38" rx="11" fill="url(#mmp-body)"/><ellipse cx="44" cy="91" rx="5.5" ry="2.4" transform="matrix(0.914 -0.407 0.407 0.914 -33.209 25.764)" fill="rgba(255, 255, 255, 0.09)"/><ellipse cx="57" cy="89" rx="21" ry="7" fill="url(#mmp-glow)" opacity="0.55"/><ellipse cx="57" cy="100" rx="22" ry="15" fill="url(#mmp-glow)" opacity="0.2475"/><ellipse cx="58" cy="84.6" rx="15" ry="2.6" fill="rgba(8, 3, 14, 0.5)"/><path d="M36.2 92 A9.5 9.5 0 0 1 45 85.3 L68 85.3" fill="none" stroke="#f0cc78" stroke-width="1.1" stroke-linecap="round" opacity="0.45"/><rect x="45" y="96" width="24" height="16" rx="4" fill="#191222"/><path d="M48 112.4 L66 112.4" fill="#000000" stroke="rgba(255, 255, 255, 0.1)" stroke-width="0.9" stroke-linecap="round"/><circle cx="51.5" cy="104" r="2.7" fill="url(#mmp-gold)"/><rect x="57" y="101" width="8.5" height="1.9" rx="0.9" fill="#3e2f57"/><rect x="57" y="105" width="5.5" height="1.9" rx="0.9" fill="#3e2f57"/><rect x="51.5" y="74" width="12" height="11" fill="url(#mmp-metal)"/><rect x="49.8" y="81.4" width="15.4" height="3" rx="1.2" fill="url(#mmp-metal)"/><g class="mm-head"><ellipse cx="60" cy="23.6" rx="4.6" ry="1.7" fill="#1a1326"/><rect x="58.9" y="11" width="2.2" height="13" fill="url(#mmp-metal)"/><circle cx="60" cy="9" r="4.4" fill="url(#mmp-gold)" class="mm-bulb"/><circle cx="58.5" cy="7.5" r="1.2" fill="rgba(255, 255, 255, 0.75)"/><path d="M20 68 L20 36 A10 10 0 0 1 23.6 28.32 L29.6 23.32 A10 10 0 0 1 36 21 L90 21 A10 10 0 0 1 100 31 L100 63 A10 10 0 0 1 96.4 70.68 L90.4 75.68 A10 10 0 0 1 84 78 L30 78 A10 10 0 0 1 20 68 Z" fill="url(#mmp-shell)"/><ellipse cx="97.3" cy="47" rx="1.3" ry="3.4" fill="#8a6522"/><rect x="20" y="26" width="74" height="52" rx="10" fill="url(#mmp-front)"/><path d="M21.2 66 L21.2 36 A8.8 8.8 0 0 1 30 27.2 L84 27.2" fill="none" stroke="rgba(255, 255, 255, 0.13)" stroke-linecap="round"/><rect x="26.4" y="32.2" width="61.2" height="41" rx="7.4" fill="#110b19"/><path d="M31 73.6 L83 73.6" fill="#000000" stroke="rgba(255, 255, 255, 0.12)" stroke-width="0.9" stroke-linecap="round"/><g clip-path="url(#mmp-clip)"><g><rect x="28" y="34" width="58" height="38" fill="url(#mmp-glass)"/><ellipse cx="57" cy="53" rx="30" ry="20" fill="url(#mmp-glow)" opacity="0.55"/><g><g class="mm-eyes"><ellipse cx="49" cy="50" rx="3.5" ry="4.3" fill="#f9e6b0"/><ellipse cx="65" cy="50" rx="3.5" ry="4.3" fill="#f9e6b0"/></g><path d="M51 58.4 Q57 63.6 63 58.4" fill="none" stroke="#f9e6b0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="42.2" cy="57.6" rx="3" ry="1.8" fill="#e48aa6" opacity="0.45"/><ellipse cx="71.8" cy="57.6" rx="3" ry="1.8" fill="#e48aa6" opacity="0.45"/></g><path d="M28 34 L52 34 L37 72 L28 72 Z" fill="rgba(255, 255, 255, 0.05)"/><path d="M31.4 45 L31.4 40.4 Q31.4 37.2 34.6 37.2 L40 37.2" fill="none" stroke="rgba(255, 255, 255, 0.32)" stroke-width="1.5" stroke-linecap="round"/></g></g><g><ellipse cx="57" cy="53" rx="50" ry="34" fill="url(#mmp-bloom)" opacity="0.55"/></g><g transform="matrix(1 0 0 1 57 53)"/></g><g transform="matrix(1 0 0 1 35 96)"><g class="mm-arm-l"><g transform="matrix(0.985 0.174 -0.174 0.985 0 0)" class="mm-up"><rect x="-3.3" y="-0.5" width="6.6" height="12.4" rx="3.3" fill="url(#mmp-limb)"/><g transform="matrix(1 0 0 1 0 11.5)"><g transform="matrix(0.961 -0.276 0.276 0.961 0 0)" class="mm-fore"><circle r="3.2" fill="#35284c" transform="matrix(1 0 0 1 0 0)"/><rect x="-3" y="0" width="6" height="9.5" rx="3" fill="url(#mmp-limb)" transform="matrix(1 0 0 1 0 0)"/><g transform="matrix(1.22 0 0 1.22 0 10)"><g><rect x="-3.1" y="-1.6" width="6.2" height="2.2" rx="0.9" fill="#b98a2e"/><ellipse cx="3.7" cy="2" rx="1.7" ry="2.5" transform="matrix(0.883 -0.469 0.469 0.883 -0.506 1.971)" fill="#6a5794"/><path d="M-4 1.4 C-4 -0.6 4 -0.6 4 1.4 L4 4.6 C4 9.6 -4 9.6 -4 4.6 Z" fill="url(#mmp-hand)"/><path d="M-2.6 7.6 Q0 9 2.6 7.6" fill="none" stroke="#f0cc78" stroke-width="0.9" stroke-linecap="round" opacity="0.4"/></g></g></g></g><circle r="4.4" fill="url(#mmp-joint)"/></g></g></g><g transform="matrix(-1 0 0 1 81.5 95)"><g class="mm-arm-r"><g transform="matrix(0.985 0.174 -0.174 0.985 0 0)" class="mm-up"><rect x="-3.3" y="-0.5" width="6.6" height="12.4" rx="3.3" fill="url(#mmp-limb)"/><g transform="matrix(1 0 0 1 0 11.5)"><g transform="matrix(0.961 -0.276 0.276 0.961 0 0)" class="mm-fore"><circle r="3.2" fill="#35284c" transform="matrix(1 0 0 1 0 0)"/><rect x="-3" y="0" width="6" height="9.5" rx="3" fill="url(#mmp-limb)" transform="matrix(1 0 0 1 0 0)"/><g transform="matrix(1.22 0 0 1.22 0 10)"><g><rect x="-3.1" y="-1.6" width="6.2" height="2.2" rx="0.9" fill="#b98a2e"/><ellipse cx="3.7" cy="2" rx="1.7" ry="2.5" transform="matrix(0.883 -0.469 0.469 0.883 -0.506 1.971)" fill="#6a5794"/><path d="M-4 1.4 C-4 -0.6 4 -0.6 4 1.4 L4 4.6 C4 9.6 -4 9.6 -4 4.6 Z" fill="url(#mmp-hand)"/><path d="M-2.6 7.6 Q0 9 2.6 7.6" fill="none" stroke="#f0cc78" stroke-width="0.9" stroke-linecap="round" opacity="0.4"/></g></g></g></g><circle r="4.4" fill="url(#mmp-joint)"/></g></g></g></g></g></g></svg>
+          </g>
           <g class="hot" data-key="library" transform="translate(-24 0)" tabindex="0" role="button" aria-label="Your photo library">
             <rect x="420" y="290" width="200" height="124" rx="10" fill="#100b17" stroke="#cfc5de" stroke-width="3"/>
             <rect x="430" y="300" width="180" height="104" rx="5" fill="url(#screen)"/>
@@ -1155,6 +1226,11 @@
             <circle class="blink" cx="687" cy="421" r="2.2" fill="#4cc38a" style="animation-delay:.3s"/>
             <rect class="halo" x="414" y="280" width="284" height="160" rx="14"/>
             <g class="pin" transform="translate(420 292)"><circle class="hit" r="22"/><circle class="pulse" r="13" style="animation-delay:.5s"/><circle class="ring" r="13"/><text>+</text></g>
+          </g>
+          <!-- MeMe's hands, holding on to the top of the monitor as he peeks over it -->
+          <g class="meme-hands" pointer-events="none" aria-hidden="true" fill="#6b5895" stroke="#2c2141" stroke-width="1.2">
+            <rect x="540" y="285" width="9" height="8.5" rx="3.5"/><rect x="576" y="285" width="9" height="8.5" rx="3.5"/>
+            <path d="M543 289 v3 M546 289 v3 M579 289 v3 M582 289 v3" stroke-width=".9" stroke-linecap="round" opacity=".7"/>
           </g>
           <g class="hot" data-key="backup" transform="translate(-16 0)" tabindex="0" role="button" aria-label="A second drive keeping a copy">
             <rect x="706" y="392" width="48" height="38" rx="6" fill="#9d7ae0" stroke="#100b17" stroke-width="2"/>
@@ -1381,12 +1457,12 @@
 
           <!-- the locked line across town: it leaves your house and goes into theirs -->
           <g class="hot" data-key="across" tabindex="0" role="button" aria-label="Getting the copy across town">
-            <path d="M458 470 C 560 262, 770 262, 846 456" fill="none" stroke="#100b17" stroke-width="18" stroke-linecap="round" opacity=".14" transform="translate(-5 9)"/>
-            <path d="M458 470 C 560 262, 770 262, 846 456" fill="none" stroke="#a8771f" stroke-width="16" stroke-linecap="round" opacity=".95"/>
-            <path d="M458 470 C 560 262, 770 262, 846 456" fill="none" stroke="#f0cc78" stroke-width="10" stroke-linecap="round"/>
-            <path d="M458 470 C 560 262, 770 262, 846 456" fill="none" stroke="#f7e2a4" stroke-width="2" stroke-linecap="round" opacity=".7" transform="translate(1 -3)"/>
-            <path class="flow" d="M458 470 C 560 262, 770 262, 846 456" fill="none" stroke="#2c213d" stroke-width="4" stroke-linecap="round"/>
-            <g transform="translate(662 316)">
+            <path class="draw" pathLength="1" d="M458 470 C 560 262, 770 262, 846 456" fill="none" stroke="#100b17" stroke-width="18" stroke-linecap="round" opacity=".14" transform="translate(-5 9)"/>
+            <path class="draw" pathLength="1" d="M458 470 C 560 262, 770 262, 846 456" fill="none" stroke="#a8771f" stroke-width="16" stroke-linecap="round" opacity=".95"/>
+            <path class="draw" pathLength="1" d="M458 470 C 560 262, 770 262, 846 456" fill="none" stroke="#f0cc78" stroke-width="10" stroke-linecap="round"/>
+            <path class="draw" pathLength="1" d="M458 470 C 560 262, 770 262, 846 456" fill="none" stroke="#f7e2a4" stroke-width="2" stroke-linecap="round" opacity=".7" transform="translate(1 -3)"/>
+            <path class="flow across-flow" d="M458 470 C 560 262, 770 262, 846 456" fill="none" stroke="#2c213d" stroke-width="4" stroke-linecap="round"/>
+            <g class="count lock-pop" transform="translate(662 316)">
               <rect x="-14" y="-6" width="28" height="22" rx="4" fill="#d9aa45" stroke="#100b17" stroke-width="2"/>
               <path d="M-8 -6 v-6 a8 8 0 0 1 16 0 v6" fill="none" stroke="#100b17" stroke-width="3"/>
               <circle cx="0" cy="4" r="2.6" fill="#100b17"/><path d="M0 5 v5" stroke="#100b17" stroke-width="2"/>
@@ -1457,7 +1533,7 @@
             <path d="M242 483 H256" stroke="#7a5a1c" stroke-width="2" stroke-linecap="round"/>
             <circle class="blink" cx="269" cy="483" r="1.8" fill="#4cc38a"/>
             <rect class="halo" x="86" y="382" width="208" height="152" rx="12"/>
-            <g class="pin" transform="translate(222 406)"><circle class="hit" r="22"/><circle class="pulse" r="13" style="animation-delay:.4s"/><circle class="ring" r="13"/><text>1</text></g>
+            <g class="pin count count-1" transform="translate(222 406)"><circle class="hit" r="22"/><circle class="pulse" r="13" style="animation-delay:.4s"/><circle class="ring" r="13"/><text>1</text></g>
           </g>
 
           <!-- 2: a copy at home: the copy follows the library through the doorway, onto a drive on the shelf next door -->
@@ -1487,7 +1563,7 @@
             <circle class="blink" cx="379" cy="489" r="1.8" fill="#4cc38a" style="animation-delay:.9s"/>
             <rect x="392" y="478" width="10" height="16" rx="2" fill="#a8771f"/><path d="M397 478 c -6 -6, -4 -12, 0 -14 c 4 2, 6 8, 0 14 z" fill="#4cc38a"/>
             <rect class="halo" x="316" y="382" width="108" height="152" rx="12"/>
-            <g class="pin" transform="translate(414 414)"><circle class="hit" r="22"/><circle class="pulse" r="12" style="animation-delay:.9s"/><circle class="ring" r="12"/><text>2</text></g>
+            <g class="pin count count-2" transform="translate(414 414)"><circle class="hit" r="22"/><circle class="pulse" r="12" style="animation-delay:.9s"/><circle class="ring" r="12"/><text>2</text></g>
           </g>
           <text class="label" x="188" y="592" text-anchor="middle">Your library</text>
           <text class="label" x="372" y="592" text-anchor="middle">A copy at home</text>
@@ -1549,7 +1625,7 @@
             <circle cx="981" cy="474" r="4.5" fill="#d9aa45"/><rect x="979" y="476" width="4" height="10" fill="#d9aa45"/>
             <path d="M957 461 H1005" stroke="#fff" stroke-width="1.5" opacity=".12"/>
             <rect class="halo" x="844" y="404" width="208" height="132" rx="12"/>
-            <g class="pin" transform="translate(1018 446)"><circle class="hit" r="24"/><circle class="pulse" r="13" style="animation-delay:1.3s"/><circle class="ring" r="13"/><text>3</text></g>
+            <g class="pin count count-3" transform="translate(1018 446)"><circle class="hit" r="24"/><circle class="pulse" r="13" style="animation-delay:1.3s"/><circle class="ring" r="13"/><text>3</text></g>
           </g>
           <text class="label" x="948" y="592" text-anchor="middle">A copy away from home</text>
           <g pointer-events="none" class="k-smoke">
@@ -1592,21 +1668,36 @@
         </div>
       </div>
 
-      <aside class="panel" id="panel" aria-live="polite" aria-label="About the picture"></aside>
+      <aside class="panel" id="panel" aria-live="polite" aria-label="About the picture">
+        <!-- what shows before the script draws the panel, and all that shows without script -->
+        <div class="eyebrow">Your phone</div>
+        <p>Your photos stay on your computer at home. Your phone looks at them through a locked tunnel; Cloudflare’s switchboard helps the two find each other.</p>
+        <div class="eyebrow">Inside your home</div>
+        <p>Faces, search and events are all worked out on your own computer, never sent away to be looked at.</p>
+        <div class="eyebrow">Three copies</div>
+        <p>A second copy at home covers a worn-out drive. A locked copy at a relative’s house covers fire, flood and theft.</p>
+        <a class="to-guide" href="index.html">Read the full guide <span aria-hidden="true">→</span></a>
+      </aside>
     </div>
 
     <nav class="more" aria-labelledby="more-title">
-      <h2 id="more-title">The same story, in words</h2>
-      <p>The guide has every step, setting and button. Pick up where the pictures leave off:</p>
+      <div class="more-head">
+        <div>
+          <h2 id="more-title">The same story, in words</h2>
+          <p>The guide has every step, setting and button. Pick up where the pictures leave off:</p>
+        </div>
+        <!-- MeMe, MemorMe's robot, waves when this comes into view -->
+        <svg class="meme-wave" id="meme-wave" viewBox="0 0 120 140" aria-hidden="true"><g><defs><linearGradient id="mmw-shell" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#7c67a6"/><stop offset="0.3" stop-color="#433362"/><stop offset="1" stop-color="#1a1326"/></linearGradient><linearGradient id="mmw-front" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#594879"/><stop offset="1" stop-color="#2c2141"/></linearGradient><radialGradient id="mmw-body" cx="0.3" cy="0.2" r="0.95"><stop offset="0" stop-color="#5b4a7b"/><stop offset="0.55" stop-color="#372a51"/><stop offset="1" stop-color="#1e1630"/></radialGradient><linearGradient id="mmw-metal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1b1428"/><stop offset="0.35" stop-color="#4a3a66"/><stop offset="0.7" stop-color="#2b2040"/><stop offset="1" stop-color="#150f20"/></linearGradient><linearGradient id="mmw-limb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6b5895"/><stop offset="0.45" stop-color="#46375f"/><stop offset="1" stop-color="#281e39"/></linearGradient><radialGradient id="mmw-joint" cx="0.38" cy="0.32" r="0.7"><stop offset="0" stop-color="#6c5894"/><stop offset="1" stop-color="#2d2240"/></radialGradient><radialGradient id="mmw-hand" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="#8f7bbb"/><stop offset="1" stop-color="#4a3a69"/></radialGradient><radialGradient id="mmw-gold" cx="0.36" cy="0.32" r="0.72"><stop offset="0" stop-color="#fff3c8"/><stop offset="0.45" stop-color="#e2b44f"/><stop offset="1" stop-color="#a8771f"/></radialGradient><radialGradient id="mmw-glass" cx="0.42" cy="0.36" r="0.85"><stop offset="0" stop-color="#3e2d5c"/><stop offset="1" stop-color="#1d1530"/></radialGradient><radialGradient id="mmw-glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-opacity="0.55" stop-color="#f0cc78"/><stop offset="1" stop-opacity="0" stop-color="#f0cc78"/></radialGradient><radialGradient id="mmw-bloom" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-opacity="0" stop-color="#f0cc78"/><stop offset="0.5" stop-opacity="0" stop-color="#f0cc78"/><stop offset="0.6" stop-opacity="0.5" stop-color="#f0cc78"/><stop offset="0.74" stop-opacity="0.17" stop-color="#f0cc78"/><stop offset="1" stop-opacity="0" stop-color="#f0cc78"/></radialGradient><radialGradient id="mmw-pool" cx="0.5" cy="0.42" r="0.55"><stop offset="0" stop-opacity="0.62" stop-color="#f0cc78"/><stop offset="0.45" stop-opacity="0.26" stop-color="#f0cc78"/><stop offset="1" stop-opacity="0" stop-color="#f0cc78"/></radialGradient><clipPath id="mmw-clip"><rect x="28" y="34" width="58" height="38" rx="6" fill="#000000"/></clipPath></defs><ellipse cx="59" cy="131.4" rx="31" ry="3.8" fill="rgba(4, 1, 9, 0.42)"/><ellipse cx="58" cy="131" rx="19" ry="1.9" fill="rgba(4, 1, 9, 0.55)"/><g><ellipse cx="57" cy="134" rx="46" ry="9" fill="url(#mmw-pool)" opacity="0.6"/></g><g class="mm-bob"><g><rect x="40" y="117" width="14" height="14" rx="4.5" fill="#3a2c52"/><rect x="62" y="117" width="14" height="14" rx="4.5" fill="#3a2c52"/><rect x="40.5" y="128.4" width="13" height="2.6" rx="1.3" fill="#150f1f"/><rect x="62.5" y="128.4" width="13" height="2.6" rx="1.3" fill="#150f1f"/><path d="M42.5 119.4 L51.5 119.4 M64.5 119.4 L73.5 119.4" fill="#000000" stroke="#f0cc78" stroke-width="1.2" stroke-linecap="round" opacity="0.36"/></g><path d="M34 111 L34 95 A11 11 0 0 1 38.4 86.2 L42.4 83.2 A11 11 0 0 1 49 81 L73 81 A11 11 0 0 1 84 92 L84 108 A11 11 0 0 1 79.6 116.8 L75.6 119.8 A11 11 0 0 1 69 122 L45 122 A11 11 0 0 1 34 111 Z" fill="url(#mmw-shell)"/><rect x="34" y="84" width="46" height="38" rx="11" fill="url(#mmw-body)"/><ellipse cx="44" cy="91" rx="5.5" ry="2.4" transform="matrix(0.914 -0.407 0.407 0.914 -33.209 25.764)" fill="rgba(255, 255, 255, 0.09)"/><ellipse cx="57" cy="89" rx="21" ry="7" fill="url(#mmw-glow)" opacity="0.55"/><ellipse cx="57" cy="100" rx="22" ry="15" fill="url(#mmw-glow)" opacity="0.2475"/><ellipse cx="58" cy="84.6" rx="15" ry="2.6" fill="rgba(8, 3, 14, 0.5)"/><path d="M36.2 92 A9.5 9.5 0 0 1 45 85.3 L68 85.3" fill="none" stroke="#f0cc78" stroke-width="1.1" stroke-linecap="round" opacity="0.45"/><rect x="45" y="96" width="24" height="16" rx="4" fill="#191222"/><path d="M48 112.4 L66 112.4" fill="#000000" stroke="rgba(255, 255, 255, 0.1)" stroke-width="0.9" stroke-linecap="round"/><circle cx="51.5" cy="104" r="2.7" fill="url(#mmw-gold)"/><rect x="57" y="101" width="8.5" height="1.9" rx="0.9" fill="#3e2f57"/><rect x="57" y="105" width="5.5" height="1.9" rx="0.9" fill="#3e2f57"/><rect x="51.5" y="74" width="12" height="11" fill="url(#mmw-metal)"/><rect x="49.8" y="81.4" width="15.4" height="3" rx="1.2" fill="url(#mmw-metal)"/><g class="mm-head"><ellipse cx="60" cy="23.6" rx="4.6" ry="1.7" fill="#1a1326"/><rect x="58.9" y="11" width="2.2" height="13" fill="url(#mmw-metal)"/><circle cx="60" cy="9" r="4.4" fill="url(#mmw-gold)" class="mm-bulb"/><circle cx="58.5" cy="7.5" r="1.2" fill="rgba(255, 255, 255, 0.75)"/><path d="M20 68 L20 36 A10 10 0 0 1 23.6 28.32 L29.6 23.32 A10 10 0 0 1 36 21 L90 21 A10 10 0 0 1 100 31 L100 63 A10 10 0 0 1 96.4 70.68 L90.4 75.68 A10 10 0 0 1 84 78 L30 78 A10 10 0 0 1 20 68 Z" fill="url(#mmw-shell)"/><ellipse cx="97.3" cy="47" rx="1.3" ry="3.4" fill="#8a6522"/><rect x="20" y="26" width="74" height="52" rx="10" fill="url(#mmw-front)"/><path d="M21.2 66 L21.2 36 A8.8 8.8 0 0 1 30 27.2 L84 27.2" fill="none" stroke="rgba(255, 255, 255, 0.13)" stroke-linecap="round"/><rect x="26.4" y="32.2" width="61.2" height="41" rx="7.4" fill="#110b19"/><path d="M31 73.6 L83 73.6" fill="#000000" stroke="rgba(255, 255, 255, 0.12)" stroke-width="0.9" stroke-linecap="round"/><g clip-path="url(#mmw-clip)"><g><rect x="28" y="34" width="58" height="38" fill="url(#mmw-glass)"/><ellipse cx="57" cy="53" rx="30" ry="20" fill="url(#mmw-glow)" opacity="0.55"/><g><g class="mm-eyes"><ellipse cx="49" cy="50" rx="3.5" ry="4.3" fill="#f9e6b0"/><ellipse cx="65" cy="50" rx="3.5" ry="4.3" fill="#f9e6b0"/></g><path d="M51 58.4 Q57 63.6 63 58.4" fill="none" stroke="#f9e6b0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="42.2" cy="57.6" rx="3" ry="1.8" fill="#e48aa6" opacity="0.45"/><ellipse cx="71.8" cy="57.6" rx="3" ry="1.8" fill="#e48aa6" opacity="0.45"/></g><path d="M28 34 L52 34 L37 72 L28 72 Z" fill="rgba(255, 255, 255, 0.05)"/><path d="M31.4 45 L31.4 40.4 Q31.4 37.2 34.6 37.2 L40 37.2" fill="none" stroke="rgba(255, 255, 255, 0.32)" stroke-width="1.5" stroke-linecap="round"/></g></g><g><ellipse cx="57" cy="53" rx="50" ry="34" fill="url(#mmw-bloom)" opacity="0.55"/></g><g transform="matrix(1 0 0 1 57 53)"/></g><g transform="matrix(1 0 0 1 35 96)"><g class="mm-arm-l"><g transform="matrix(0.985 0.174 -0.174 0.985 0 0)" class="mm-up"><rect x="-3.3" y="-0.5" width="6.6" height="12.4" rx="3.3" fill="url(#mmw-limb)"/><g transform="matrix(1 0 0 1 0 11.5)"><g transform="matrix(0.961 -0.276 0.276 0.961 0 0)" class="mm-fore"><circle r="3.2" fill="#35284c" transform="matrix(1 0 0 1 0 0)"/><rect x="-3" y="0" width="6" height="9.5" rx="3" fill="url(#mmw-limb)" transform="matrix(1 0 0 1 0 0)"/><g transform="matrix(1.22 0 0 1.22 0 10)"><g><rect x="-3.1" y="-1.6" width="6.2" height="2.2" rx="0.9" fill="#b98a2e"/><ellipse cx="3.7" cy="2" rx="1.7" ry="2.5" transform="matrix(0.883 -0.469 0.469 0.883 -0.506 1.971)" fill="#6a5794"/><path d="M-4 1.4 C-4 -0.6 4 -0.6 4 1.4 L4 4.6 C4 9.6 -4 9.6 -4 4.6 Z" fill="url(#mmw-hand)"/><path d="M-2.6 7.6 Q0 9 2.6 7.6" fill="none" stroke="#f0cc78" stroke-width="0.9" stroke-linecap="round" opacity="0.4"/></g></g></g></g><circle r="4.4" fill="url(#mmw-joint)"/></g></g></g><g transform="matrix(-1 0 0 1 81.5 95)"><g class="mm-arm-r"><g transform="matrix(0.985 0.174 -0.174 0.985 0 0)" class="mm-up"><rect x="-3.3" y="-0.5" width="6.6" height="12.4" rx="3.3" fill="url(#mmw-limb)"/><g transform="matrix(1 0 0 1 0 11.5)"><g transform="matrix(0.961 -0.276 0.276 0.961 0 0)" class="mm-fore"><circle r="3.2" fill="#35284c" transform="matrix(1 0 0 1 0 0)"/><rect x="-3" y="0" width="6" height="9.5" rx="3" fill="url(#mmw-limb)" transform="matrix(1 0 0 1 0 0)"/><g transform="matrix(1.22 0 0 1.22 0 10)"><g><rect x="-3.1" y="-1.6" width="6.2" height="2.2" rx="0.9" fill="#b98a2e"/><ellipse cx="3.7" cy="2" rx="1.7" ry="2.5" transform="matrix(0.883 -0.469 0.469 0.883 -0.506 1.971)" fill="#6a5794"/><path d="M-4 1.4 C-4 -0.6 4 -0.6 4 1.4 L4 4.6 C4 9.6 -4 9.6 -4 4.6 Z" fill="url(#mmw-hand)"/><path d="M-2.6 7.6 Q0 9 2.6 7.6" fill="none" stroke="#f0cc78" stroke-width="0.9" stroke-linecap="round" opacity="0.4"/></g></g></g></g><circle r="4.4" fill="url(#mmw-joint)"/></g></g></g></g></g></svg>
+      </div>
       <ul>
-        <li><a href="index.html#phone"><b>Your phone</b><span>Pairing, the locked tunnel, and what to do if it won’t connect</span></a></li>
-        <li><a href="index.html#family"><b>Computers at home</b><span>Up to five computers at home, one library, and family &amp; friends in other homes</span></a></li>
-        <li><a href="index.html#safe"><b>Keeping it safe</b><span>A copy at home, a copy away from home, and your 12-word recovery key</span></a></li>
-        <li><a href="index.html#privacy"><b>Privacy in plain words</b><span>Everything MemorMe ever sends, and to whom</span></a></li>
+        <li><a class="reveal" href="index.html#phone"><b>Your phone</b><span>Pairing, the locked tunnel, and what to do if it won’t connect</span></a></li>
+        <li><a class="reveal" href="index.html#family"><b>Computers at home</b><span>Up to five computers at home, one library, and family &amp; friends in other homes</span></a></li>
+        <li><a class="reveal" href="index.html#safe"><b>Keeping it safe</b><span>A copy at home, a copy away from home, and your 12-word recovery key</span></a></li>
+        <li><a class="reveal" href="index.html#privacy"><b>Privacy in plain words</b><span>Everything MemorMe ever sends, and to whom</span></a></li>
       </ul>
     </nav>
 
-    <p class="fine">MemorMe uses Cloudflare to run its small server and the switchboard. Your photos stay on your own computer, and nothing about you is sold or shared. Every product key includes MemorMe on your phone, computers at home, Family &amp; friends and copies away from home; without one, MemorMe is free on your computer for up to 500 photos.</p>
+    <p class="fine">Your photos stay on your own computer, and nothing about you is sold or shared. Every product key includes your phone, computers at home, Family &amp; friends and copies away from home; without one, MemorMe is free on your computer for up to 500 photos.</p>
 
     <footer class="foot">
       <p><a class="wordmark" href="index.html">Memor<span class="me">Me</span></a><span class="sep">·</span><a class="nowrap" href="index.html">The full guide</a><span class="sep">·</span><a class="nowrap" href="index.html#privacy">Privacy in plain words</a><span class="sep">·</span><a class="nowrap" href="#top">Top ↑</a></p>
@@ -1648,26 +1739,25 @@
       guide: ['#phone', 'Your phone'],
       order: ['phone', 'note', 'switchboard', 'cord', 'computer', 'drive', 'router', 'network'],
       things: {
-        computer: ['At home', 'Your computer', `<p>MemorMe lives here, and so do your photos. When your phone asks for a photo, your computer sends a copy through the locked tunnel. The original stays put.</p>
-          <p>The computer must be on, with MemorMe running. Closing the window is fine once <strong>Keep MemorMe ready for my phone</strong> is on: MemorMe then waits quietly near the clock.</p>`, 'Your computer'],
+        computer: ['At home', 'Your computer', `<p>MemorMe lives here, and so do your photos. When your phone asks for one, your computer sends a copy through the locked tunnel. The original stays put.</p>
+          <p>It must be on, with MemorMe running. With <strong>Keep MemorMe ready for my phone</strong> on, you can close the window; on Windows it can even answer before anyone signs in.</p>`, 'Your computer'],
         drive: ['At home', 'Your photo library', `<p>Every photo, exactly as it was taken, on a drive you own.</p>
           <p>Your phone only looks. It keeps tiny blurred placeholders, and wipes the full pictures when MemorMe closes or locks.</p>`, 'Your library'],
-        router: ['At home', 'Your home router', `<p>The little box with blinking lights that connects your house to the internet.</p>
-          <p>Usually your phone and computer can connect in a straight line. If a strict router won’t allow it, the tunnel runs through the switchboard instead. MemorMe sorts this out by itself.</p>
-          <p><strong>Using Chrome on your phone?</strong> At home it needs your permission to reach other devices: <strong>Local Network</strong> on an iPhone, <strong>Nearby devices</strong> on Android. Without it, the tunnel goes through the switchboard even at home.</p>`, 'Your router'],
-        switchboard: ['In between', 'Cloudflare’s switchboard', `<p>Your phone and computer need help finding each other on the internet. MemorMe uses <strong>Cloudflare</strong>, a large internet company, as the operator.</p>
-          <ul><li>They pass on the sealed “let’s connect” note.</li><li>When there’s no straight line, the locked tunnel runs through their switchboard, automatically.</li><li>They also run MemorMe’s small server.</li></ul>
+        router: ['At home', 'Your home router', `<p>The box with blinking lights that connects your house to the internet. If a strict router blocks a straight line, the tunnel runs through the switchboard instead, by itself.</p>
+          <p><strong>Using Chrome on your phone?</strong> Allow <strong>Local Network</strong> (iPhone) or <strong>Nearby devices</strong> (Android), or even at home the tunnel goes through the switchboard.</p>`, 'Your router'],
+        switchboard: ['In between', 'Cloudflare’s switchboard', `<p>Your phone and computer need an operator to find each other online. MemorMe uses <strong>Cloudflare</strong>, a large internet company.</p>
+          <ul><li>They pass on the sealed “let’s connect” note.</li><li>When there’s no straight line, the locked tunnel runs through their switchboard.</li><li>They also run MemorMe’s small server.</li></ul>
           <div class="seen"><div class="yes"><b>They see</b>That a connection happens, and how much data</div><div class="no"><b>They never see</b>Photos, names, places or searches</div></div>`, 'The switchboard'],
         note: ['Step one', 'The sealed “let’s connect” note', `<p>When you open MemorMe on your phone, a short note goes to your computer: “this phone would like to connect”. The operator passes it on unopened.</p>
           <p>It holds no photos, names, places or searches. MemorMe’s server keeps only random IDs for your devices, when they last connected, and how much went through the switchboard each month.</p>`, 'The note'],
         cord: ['Up close', 'The locked tunnel', `${CROSS}<p>Your photos travel inside as sealed parcels, behind two locks:</p>
           <ul><li><strong>Outer lock:</strong> the tunnel itself, locked the way video calls are.</li><li><strong>Inner lock:</strong> MemorMe’s own, with keys made when you paired your phone. Only your phone and your computer have them.</li></ul>
-          <p>Anyone along the way, the operator included, sees only how much goes by, never what’s inside. The tunnel is the same whether it runs straight or through the switchboard: try the buttons on the picture.</p>`, 'The tunnel'],
-        phone: ['Out and about', 'You, with MemorMe on your phone', `<p>MemorMe on your phone opens your library at home from anywhere: Library, People, Albums, events and places, search and On this day. Send or save any photo at full quality.</p>
-          <ul><li>It can’t edit or delete anything. At home on your Wi‑Fi it can add photos and scan old prints, and the heart works anywhere.</li><li><strong>Lock MemorMe</strong> asks for your face, fingerprint or passcode.</li><li><strong>Remove location when sending</strong> takes the place out of a photo you send.</li></ul>
-          <p>Pair once: <strong>Settings › Phones, TVs and family › Pair a phone</strong>, and scan the code. It comes with every product key.</p>`, 'Your phone'],
-        network: ['Out and about', 'Your phone network', `<p>Your phone gets online through Wi-Fi or its mobile network.</p>
-          <p>Some mobile networks don’t allow a straight line, so the tunnel runs through the switchboard. It’s just as locked. <strong>Data Saving Mode</strong>, in MemorMe’s Settings on your phone, keeps mobile data use low.</p>`, 'Phone network']
+          <p>Anyone along the way, the operator included, sees only how much goes by, never what’s inside. Straight or through the switchboard, it’s the same tunnel: try the buttons on the picture.</p>`, 'The tunnel'],
+        phone: ['Out and about', 'You, with MemorMe on your phone', `<p>MemorMe on your phone opens your library at home from anywhere: Library, People, Collections and search. Send or save any photo at full quality.</p>
+          <ul><li>It never edits or deletes. It can mark favorites and make albums, and at home on your Wi‑Fi it can add photos and scan old prints.</li><li><strong>Lock MemorMe</strong> asks for your face, fingerprint or passcode.</li><li><strong>Remove location when sending</strong> takes the place out of a photo you send.</li></ul>
+          <p>Pair once: <strong>Settings › Phones, TVs and family › Pair a phone</strong>, then scan the code.</p>`, 'Your phone'],
+        network: ['Out and about', 'Your phone network', `<p>Some mobile networks don’t allow a straight line, so the tunnel runs through the switchboard. It’s just as locked.</p>
+          <p><strong>Use less mobile data</strong>, in MemorMe’s Settings on your phone, keeps data use low.</p>`, 'Phone network']
       }
     },
     home: {
@@ -1678,20 +1768,20 @@
         ai: ['On your computer', 'The clever parts', `<p>MemorMe recognizes faces, finds “the beach at sunset” when you type it, reads the words on a birthday card, sorts photos into events and trips, and spots duplicates.</p>
           <p><strong>It all happens on this computer.</strong> Your pictures aren’t sent anywhere to be looked at, and they’re never used to train anyone’s AI. After a one-time download, it works without the internet.</p>
           <p>Anything MemorMe worked out by itself has a little sparkle. One click puts it right.</p>`, 'The clever parts'],
-        library: ['On your computer', 'Your library', `<p>A plain folder on a drive you choose, with every original exactly as it was taken.</p>
-          <p>Turns, crops, “Fix it” and names are kept beside the photo, never written into it, so <strong>Back to the original</strong> always works. Every change is in History, with Undo.</p>`, 'Your library'],
-        backup: ['Keep a copy', 'A second drive', `<p>In <strong>Settings › Keep photos safe</strong>, choose another drive and MemorMe keeps a full copy of the library there, following every change within seconds.</p>
-          <p>It spot-checks the copy every week, and tells you if the drive has been unplugged a while or is nearly full. If the main drive ever fails, open the copy and carry on.</p>`, 'Second drive'],
-        cable: ['Importing photos', 'A phone, by cable', `<p>Plug in a phone and unlock it. MemorMe counts what’s new and asks first: <strong>Import the 214 new photos?</strong></p>
+        library: ['On your computer', 'Your library', `<p>A plain folder on a drive you choose, with every original exactly as it was taken. Edits and names are kept beside each photo, so <strong>Back to the original</strong> always works, and every change is in History, with Undo.</p>
+          <p><strong>Private photos</strong> are scrambled on the drive and open only with your own lock: a PIN, a pattern, a passphrase or words MemorMe makes up. Recovery words get you back in if you forget it.</p>`, 'Your library'],
+        backup: ['Keep a copy', 'A second drive', `<p>In <strong>Settings › Keep photos safe</strong>, choose another drive and MemorMe keeps a full copy there, following every change within seconds.</p>
+          <p>It checks the copy every week and tells you if the drive is unplugged too long or nearly full. If the main drive fails, open the copy and carry on.</p>`, 'Second drive'],
+        cable: ['Importing photos', 'A phone, by cable', `<p>Plug in a phone and unlock it. MemorMe counts what’s new and asks before importing.</p>
           <ul><li>Photos you already have are skipped.</li><li>Big videos come last, so the rest isn’t held up.</li><li>Nothing on the phone is changed.</li></ul>`, 'Phone by cable'],
-        card: ['Importing photos', 'A camera card', `<p>Put in a camera’s SD card and MemorMe asks first: <strong>SD card (E:) · 312 new photos. Import them?</strong></p>
-          <p>Only what’s new comes in, the card is never changed, and MemorMe tells you when it’s safe to take it out.</p>`, 'Camera card'],
+        card: ['Importing photos', 'A camera card', `<p>Put in a camera’s SD card and MemorMe asks first: <strong>312 new photos and videos. Import them?</strong></p>
+          <p>Only what’s new comes in, the card is never changed, and MemorMe says when you can safely remove it.</p>`, 'Camera card'],
         scans: ['Old prints', 'A scanner and a box of prints', `<p>Scan a few prints at once. MemorMe finds each one and offers <strong>Split them</strong>: separate photos, cut and straightened.</p>
-          <ul><li><strong>When were these taken?</strong> lets you date a whole batch at once: “Christmas 1987”, “the 80s”.</li><li>Scan the back of a print and MemorMe reads a written date, for you to confirm.</li><li><strong>This is a negative</strong> turns a photo of a negative into a picture. <strong>Fix faded color</strong> brings old prints back.</li></ul>`, 'Old prints'],
-        services: ['Importing photos', 'Photos from online services', `<p>Google Photos, iCloud, Facebook, Instagram, Snapchat, Shutterfly and Amazon Photos all let you download your photos. <strong>Add photos</strong> shows how for each one.</p>
-          <p>MemorMe spots the download, imports the photos, and recovers their dates, places and captions. Photos you already have are skipped.</p>`, 'Online services'],
-        family: ['Computers at home', 'Another computer at home', `<p>Up to five computers at home can share one library. Everyone can look, name, tidy up and import photos, and each photo remembers who imported it.</p>
-          <p>To join, choose <strong>Use photos from another computer at home</strong> and type the 6-digit joining code shown on the computer that has the drive. A library and the computers that use it share one product key (up to 5 computers).</p>`, 'Another computer'],
+          <ul><li><strong>When were these taken?</strong> dates a whole batch at once: “Christmas 1987”, “the 80s”.</li><li>Scan the back of a print and MemorMe reads a written date, for you to confirm.</li><li><strong>This is a negative</strong> turns a photo of a negative into a picture. <strong>Fix faded color</strong> brings old prints back.</li></ul>`, 'Old prints'],
+        services: ['Importing photos', 'Photos from online services', `<p>Google Photos, iCloud, Facebook, Instagram, Snapchat, Shutterfly, Amazon Photos and more: <strong>Add photos</strong> shows how to download yours.</p>
+          <p>MemorMe brings them in with their dates, places and captions, and skips photos you already have.</p>`, 'Online services'],
+        family: ['Computers at home', 'Another computer at home', `<p>Up to five computers at home can share one library. Everyone can look, name, tidy up and import photos.</p>
+          <p>To join, choose <strong>Use photos from another computer at home</strong> and type the 6-digit joining code from the computer with the drive. They all use the library’s product key.</p>`, 'Another computer'],
         homenet: ['Computers at home', 'Your home network', `<p>Computers at home talk to each other only over your home network, by Wi-Fi or cable. <strong>It never goes through the internet</strong>, and the switchboard isn’t involved.</p>
           <p>If Windows asks whether MemorMe may use your network, choose Allow.</p>`, 'Home network']
       }
@@ -1701,19 +1791,19 @@
       guide: ['#safe', 'Keeping it safe'],
       order: ['why', 'first', 'second', 'across', 'third', 'key'],
       things: {
-        why: ['Why it matters', 'Why three copies', `<p>Owning your photos means looking after them. Each copy covers a different bad day:</p>
-          <ul><li><strong>A drive wears out:</strong> a second copy at home saves you.</li><li><strong>A mistake:</strong> Recently deleted keeps photos for 30 days, and every change has Undo.</li><li><strong>Fire, flood or theft:</strong> only a copy somewhere else saves you.</li></ul>
+        why: ['Why it matters', 'Why three copies', `<p>Each copy covers a different bad day:</p>
+          <ul><li><strong>A drive wears out:</strong> a second copy at home saves you.</li><li><strong>A mistake:</strong> every change has Undo in History, and deleted photos wait there 30 days.</li><li><strong>Fire, flood or theft:</strong> only a copy somewhere else saves you.</li></ul>
           <p>Three green checks and you’re well protected.</p>`, 'Why three'],
         first: ['Copy one', 'Your library', `<p>The photos on your drive at home, exactly as they were taken. This is the copy you use every day.</p>`, 'Your library'],
-        second: ['Copy two', 'A copy at home', `<p>Another drive, apart from the first: plugged into this computer, or on another computer at home. It follows every change within seconds and is checked every week.</p>
+        second: ['Copy two', 'A copy at home', `<p>Another drive: plugged into this computer, or on another computer at home. It follows every change within seconds and is checked every week.</p>
           <p>It’s a whole library: if the first is lost, open this one and carry on.</p>`, 'A copy at home'],
         across: ['On the way', 'Getting the copy across town', `<p>Your copy is locked before it leaves your computer. The two computers send it straight to each other whenever both are on.</p>
           <p>If they can’t reach each other, MemorMe explains why, and you can <strong>ask to use the MemorMe relay</strong>. Someone at MemorMe looks at each request, and the copy stays locked all the way.</p>`, 'Across town'],
         third: ['Copy three', 'A copy away from home', `<p>A relative in another house who also uses MemorMe keeps a locked copy of your library, and you can keep theirs.</p>
-          <ul><li>Ask for their <strong>MemorMe code</strong>, shown in <strong>Settings › Phones, TVs and family › Family &amp; friends</strong>. It isn’t a product key, and it’s safe to share.</li><li>They say yes the next time they open MemorMe, and choose a folder for it.</li></ul>
-          <p><strong>They can’t open it.</strong> They see a locked box taking up space, never your photos, names or places. Copies away from home come with every product key.</p>`, 'Away from home'],
+          <ul><li>Ask for their <strong>MemorMe code</strong>, shown in <strong>Settings › Phones, TVs and family › Family &amp; friends</strong>. It isn’t a product key, and it’s safe to share.</li><li>They say yes on their computer, and choose a folder for it.</li></ul>
+          <p><strong>They can’t open it.</strong> They see a locked box taking up space, never your photos, names or places. MemorMe checks it every week.</p>`, 'Away from home'],
         key: ['Copy three', 'Your recovery key', `<p>When you set up a copy away from home, MemorMe makes your <strong>recovery key</strong>: 12 words, shown only once. Print it or save it, and keep it away from your computer: it’s the only way to open your copy.</p>
-          <p>If your computer is ever lost, install MemorMe on another one, choose <strong>Bring back a copy kept away from home…</strong> and type the 12 words. No product key is needed for that.</p>`, 'Recovery key']
+          <p>If your computer is ever lost, install MemorMe on another one, choose <strong>Bring your library back…</strong> on its first screen and type the 12 words. No product key is needed.</p>`, 'Recovery key']
       }
     }
   }
@@ -1790,6 +1880,11 @@
     })
     $('#modes').hidden = s !== 'connect'
     $('#story').hidden = s !== 'connect'
+    // the new picture settles in (and Three copies plays its little count, once each time it's shown)
+    const pic = $(`#scene-${s}`)
+    pic.classList.remove('arrive')
+    void pic.getBoundingClientRect()
+    pic.classList.add('arrive')
     selected = null
     document.querySelectorAll('.hot').forEach((h) => h.classList.remove('is-on'))
     if (s === 'connect') { cancelAnimationFrame(zoomAnim); vb = FULL.slice(); svg.setAttribute('viewBox', vb.join(' ')) }
@@ -1910,6 +2005,24 @@
     }).observe(box)
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { applySky(); kick() } })
+
+  // ---------------------------------------------------------------- below the pictures
+  // the guide cards come up as they scroll into view; MeMe waves when he comes into view (again on hover), and
+  // blinks only while he's on screen
+  const reveals = document.querySelectorAll('.reveal')
+  const meme = $('#meme-wave')
+  const wave = () => { meme.classList.remove('hi'); void meme.getBoundingClientRect(); meme.classList.add('hi') }
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (e.target === meme) {
+        meme.classList.toggle('live', e.isIntersecting)
+        if (e.isIntersecting) wave()
+      } else if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) }
+    }), { threshold: .5 })
+    reveals.forEach((r) => io.observe(r))
+    io.observe(meme)
+  } else reveals.forEach((r) => r.classList.add('in'))
+  meme.addEventListener('pointerenter', () => { if (!meme.getAnimations({ subtree: true }).some((a) => a.animationName === 'mm-wave' && a.playState === 'running')) wave() })
 
   // a gentle depth cue: on a desktop pointer, the sky and the far hills shift a few pixels against the near things
   if (!reduce && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {

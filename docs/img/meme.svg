@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 144" width="120" height="144" class="meme" role="img" aria-label="MeMe, MemorMe’s little robot">
+<style>
+@media (prefers-reduced-motion: no-preference){
+.meme-eye{transform-box:fill-box;transform-origin:center;animation:meme-blink 5s linear infinite}
+.meme-bob{animation:meme-bob 2.4s ease-in-out infinite alternate}
+}
+@keyframes meme-blink{0%,92%,98%,100%{transform:scaleY(1)}95%{transform:scaleY(.12)}}
+@keyframes meme-bob{to{transform:translateY(-1.8px)}}
+</style>
+<defs>
+<linearGradient id="meme-shell" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#7c67a6"/><stop offset=".3" stop-color="#433362"/><stop offset="1" stop-color="#1a1326"/></linearGradient>
+<linearGradient id="meme-front" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#594879"/><stop offset="1" stop-color="#2c2141"/></linearGradient>
+<radialGradient id="meme-body" cx=".3" cy=".2" r=".95"><stop offset="0" stop-color="#5b4a7b"/><stop offset=".55" stop-color="#372a51"/><stop offset="1" stop-color="#1e1630"/></radialGradient>
+<linearGradient id="meme-metal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1b1428"/><stop offset=".35" stop-color="#4a3a66"/><stop offset=".7" stop-color="#2b2040"/><stop offset="1" stop-color="#150f20"/></linearGradient>
+<linearGradient id="meme-limb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6b5895"/><stop offset=".45" stop-color="#46375f"/><stop offset="1" stop-color="#281e39"/></linearGradient>
+<radialGradient id="meme-joint" cx=".38" cy=".32" r=".7"><stop offset="0" stop-color="#6c5894"/><stop offset="1" stop-color="#2d2240"/></radialGradient>
+<radialGradient id="meme-hand" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#8f7bbb"/><stop offset="1" stop-color="#4a3a69"/></radialGradient>
+<radialGradient id="meme-gold" cx=".36" cy=".32" r=".72"><stop offset="0" stop-color="#fff3c8"/><stop offset=".45" stop-color="#e2b44f"/><stop offset="1" stop-color="#a8771f"/></radialGradient>
+<radialGradient id="meme-glass" cx=".42" cy=".36" r=".85"><stop offset="0" stop-color="#3e2d5c"/><stop offset="1" stop-color="#1d1530"/></radialGradient>
+<radialGradient id="meme-glow"><stop offset="0" stop-color="#f0cc78" stop-opacity=".55"/><stop offset="1" stop-color="#f0cc78" stop-opacity="0"/></radialGradient>
+<radialGradient id="meme-bloom"><stop offset=".5" stop-color="#f0cc78" stop-opacity="0"/><stop offset=".6" stop-color="#f0cc78" stop-opacity=".5"/><stop offset=".74" stop-color="#f0cc78" stop-opacity=".17"/><stop offset="1" stop-color="#f0cc78" stop-opacity="0"/></radialGradient>
+<radialGradient id="meme-pool" cy=".42" r=".55"><stop offset="0" stop-color="#f0cc78" stop-opacity=".62"/><stop offset=".45" stop-color="#f0cc78" stop-opacity=".26"/><stop offset="1" stop-color="#f0cc78" stop-opacity="0"/></radialGradient>
+</defs>
+<title>MeMe, MemorMe’s little robot</title>
+<ellipse cx="59" cy="131.4" rx="31" ry="3.8" fill="#040109" opacity=".42"/>
+<ellipse cx="57" cy="134" rx="46" ry="9" fill="url(#meme-pool)" opacity=".6"/>
+<g class="meme-bob">
+<rect x="40" y="117" width="14" height="14" rx="4.5" fill="#3a2c52"/><rect x="62" y="117" width="14" height="14" rx="4.5" fill="#3a2c52"/>
+<rect x="40.5" y="128.4" width="13" height="2.6" rx="1.3" fill="#150f1f"/><rect x="62.5" y="128.4" width="13" height="2.6" rx="1.3" fill="#150f1f"/>
+<path d="M34 111V95a11 11 0 0 1 4.4-8.8l4-3A11 11 0 0 1 49 81h24a11 11 0 0 1 11 11v16a11 11 0 0 1-4.4 8.8l-4 3A11 11 0 0 1 69 122H45a11 11 0 0 1-11-11Z" fill="url(#meme-shell)"/>
+<rect x="34" y="84" width="46" height="38" rx="11" fill="url(#meme-body)"/>
+<ellipse cx="57" cy="100" rx="22" ry="15" fill="url(#meme-glow)" opacity=".25"/>
+<path d="M36.2 92a9.5 9.5 0 0 1 8.8-6.7h23" fill="none" stroke="#f0cc78" stroke-width="1.1" stroke-linecap="round" opacity=".45"/>
+<rect x="45" y="96" width="24" height="16" rx="4" fill="#191222"/>
+<circle cx="51.5" cy="104" r="2.7" fill="url(#meme-gold)"/>
+<rect x="57" y="101" width="8.5" height="1.9" rx=".9" fill="#3e2f57"/><rect x="57" y="105" width="5.5" height="1.9" rx=".9" fill="#3e2f57"/>
+<rect x="51.5" y="74" width="12" height="11" fill="url(#meme-metal)"/><rect x="49.8" y="81.4" width="15.4" height="3" rx="1.2" fill="url(#meme-metal)"/>
+<ellipse cx="60" cy="23.6" rx="4.6" ry="1.7" fill="#1a1326"/>
+<rect x="58.9" y="11" width="2.2" height="13" fill="url(#meme-metal)"/>
+<circle class="meme-bulb" cx="60" cy="9" r="4.4" fill="url(#meme-gold)"/><circle cx="58.5" cy="7.5" r="1.2" fill="#fff" opacity=".75"/>
+<path d="M20 68V36a10 10 0 0 1 3.6-7.68l6-5A10 10 0 0 1 36 21h54a10 10 0 0 1 10 10v32a10 10 0 0 1-3.6 7.68l-6 5A10 10 0 0 1 84 78H30a10 10 0 0 1-10-10Z" fill="url(#meme-shell)"/>
+<ellipse cx="97.3" cy="47" rx="1.3" ry="3.4" fill="#8a6522"/>
+<rect x="20" y="26" width="74" height="52" rx="10" fill="url(#meme-front)"/>
+<path d="M21.2 66V36a8.8 8.8 0 0 1 8.8-8.8h54" fill="none" stroke="#fff" stroke-opacity=".13" stroke-linecap="round"/>
+<rect x="26.4" y="32.2" width="61.2" height="41" rx="7.4" fill="#110b19"/>
+<rect x="28" y="34" width="58" height="38" rx="6" fill="url(#meme-glass)"/>
+<ellipse cx="57" cy="53" rx="30" ry="20" fill="url(#meme-glow)" opacity=".55"/>
+<ellipse class="meme-eye" cx="49" cy="50" rx="3.5" ry="4.3" fill="#f9e6b0"/><ellipse class="meme-eye" cx="65" cy="50" rx="3.5" ry="4.3" fill="#f9e6b0"/>
+<path d="M51 58.4q6 5.2 12 0" fill="none" stroke="#f9e6b0" stroke-width="2.2" stroke-linecap="round"/>
+<ellipse cx="42.2" cy="57.6" rx="3" ry="1.8" fill="#e48aa6" opacity=".45"/><ellipse cx="71.8" cy="57.6" rx="3" ry="1.8" fill="#e48aa6" opacity=".45"/>
+<path d="M34 34h18L37 72h-3a6 6 0 0 1-6-6V40a6 6 0 0 1 6-6Z" fill="#fff" opacity=".05"/>
+<path d="M31.4 45v-4.6q0-3.2 3.2-3.2H40" fill="none" stroke="#fff" stroke-opacity=".32" stroke-width="1.5" stroke-linecap="round"/>
+<ellipse cx="57" cy="53" rx="50" ry="34" fill="url(#meme-bloom)" opacity=".55"/>
+<g transform="translate(35 96)"><g class="meme-up" transform="rotate(10)"><rect x="-3.3" y="-.5" width="6.6" height="12.4" rx="3.3" fill="url(#meme-limb)"/><g transform="translate(0 11.5)"><g class="meme-fore" transform="rotate(-16)"><circle r="3.2" fill="#35284c"/><rect x="-3" width="6" height="9.5" rx="3" fill="url(#meme-limb)"/><g transform="translate(0 10) scale(1.22)"><rect x="-3.1" y="-1.6" width="6.2" height="2.2" rx=".9" fill="#b98a2e"/><ellipse cx="3.7" cy="2" rx="1.7" ry="2.5" transform="rotate(-28 3.7 2)" fill="#6a5794"/><path d="M-4 1.4C-4-.6 4-.6 4 1.4V4.6C4 9.6-4 9.6-4 4.6Z" fill="url(#meme-hand)"/><path d="M-2.6 7.6Q0 9 2.6 7.6" fill="none" stroke="#f0cc78" stroke-width=".9" stroke-linecap="round" opacity=".4"/></g></g></g><circle r="4.4" fill="url(#meme-joint)"/></g></g>
+<g class="meme-wave" transform="translate(81.5 95) scale(-1 1)"><g class="meme-up" transform="rotate(10)"><rect x="-3.3" y="-.5" width="6.6" height="12.4" rx="3.3" fill="url(#meme-limb)"/><g transform="translate(0 11.5)"><g class="meme-fore" transform="rotate(-16)"><circle r="3.2" fill="#35284c"/><rect x="-3" width="6" height="9.5" rx="3" fill="url(#meme-limb)"/><g transform="translate(0 10) scale(1.22)"><rect x="-3.1" y="-1.6" width="6.2" height="2.2" rx=".9" fill="#b98a2e"/><ellipse cx="3.7" cy="2" rx="1.7" ry="2.5" transform="rotate(-28 3.7 2)" fill="#6a5794"/><path d="M-4 1.4C-4-.6 4-.6 4 1.4V4.6C4 9.6-4 9.6-4 4.6Z" fill="url(#meme-hand)"/><path d="M-2.6 7.6Q0 9 2.6 7.6" fill="none" stroke="#f0cc78" stroke-width=".9" stroke-linecap="round" opacity=".4"/></g></g></g><circle r="4.4" fill="url(#meme-joint)"/></g></g>
+</g>
+</svg>
