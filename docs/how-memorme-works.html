@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>How MemorMe Works, in Pictures</title>
+<title>How MemorMe works, in pictures</title>
 <meta name="description" content="Pictures you can tap: how your phone reaches your photos at home through a locked tunnel, what happens on your computer, and how three copies keep them safe.">
 <meta name="theme-color" content="#150f1e">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
@@ -21,6 +21,14 @@
 <link rel="preload" href="fonts/source-sans-3-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/fraunces-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script>
+  // The guide opens light for everyone. A reader who chose dark with the switch gets dark back, here, before anything
+  // shows (the choice is kept in this browser only, and both guide pages share it).
+  (function () {
+    var theme = 'light'
+    try { if (localStorage.getItem('memorme-guide-theme') === 'dark') theme = 'dark' } catch (e) { /* no storage: light */ }
+    document.documentElement.setAttribute('data-theme', theme)
+  })();
+
   // The light follows the viewer’s own clock. From the local time and the day of the year it works out where the sun
   // and moon would be in the sky (at a middle latitude: no location is asked for, nothing is sent), and re-lights the
   // pictures from the sun’s height, blending through golden hour and twilight. It runs here, before the first paint.
@@ -483,6 +491,52 @@
   .foot .wordmark { font-size: 17px; color: var(--ink); }
   .foot .wordmark .me { color: var(--gold-dark); }
   .foot .sep { color: var(--rule-strong); padding: 0 .4em; }
+  .foot .sep::after { content: "\200B"; } /* the line may wrap after any dot: the items themselves never break */
+  .foot a { display: inline-block; padding: 10px 0; } /* a full-height tap target */
+
+  /* ===== Light or dark. The guide opens light for everyone (it doesn't follow the system's setting); the switch turns
+     the paper into the website's dark plum, and the choice is remembered. Screen only, so print stays light. ===== */
+  [data-theme-switch] .ic-sun, html[data-theme="dark"] [data-theme-switch] .ic-moon { display: none; }
+  html[data-theme="dark"] [data-theme-switch] .ic-sun { display: block; }
+  html:not([data-theme]) [data-theme-switch] { display: none !important; } /* without script the page stays light: no switch */
+  .theme-switch {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: none;
+    min-width: 44px; min-height: 44px; padding: 0 14px; border-radius: 10px; cursor: pointer;
+    font: 600 16px/1 var(--sans); transition: border-color .15s, color .15s;
+  }
+  .theme-switch svg { width: 20px; height: 20px; flex: none; }
+  .hero .theme-switch { background: transparent; color: var(--ink-on-plum); border: 1.5px solid var(--plum-border-strong); }
+  .hero .theme-switch:hover { border-color: var(--gold); color: #fff; }
+  .hero .theme-switch svg { color: var(--gold); }
+  @media (max-width: 640px) {
+    .hero .theme-switch { padding: 0; width: 44px; }
+    .hero .theme-switch span { display: none; }
+  }
+  .topbar-tools { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  @media (max-width: 420px) { .topbar { gap: 10px; } .guide-link svg { display: none; } }
+  @media screen {
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --paper: #110c18;           /* the website's canvas */
+      --paper-2: #1d1529;
+      --card: #1b1427;            /* the website's dark glass, solid */
+      --ink: #f1ecf7;
+      --ink-2: #d4cbe1;
+      --ink-muted: #b3a8c6;       /* 8:1 on --paper */
+      --rule: rgba(255, 255, 255, .1);
+      --rule-strong: rgba(255, 255, 255, .18);
+      --plum-text: #b9a3e3;       /* links and interface labels: the website's lilac, 8:1 on --paper */
+      --gold-dark: #e4b852;       /* gold for text on the dark paper */
+      --gold-tint: rgba(217, 170, 69, .12);
+      --good: #6fcf9d;
+      --shadow-card: 0 1px 2px rgba(0, 0, 0, .3), 0 12px 32px -16px rgba(0, 0, 0, .75);
+    }
+    html[data-theme="dark"] .tabs button[aria-selected="true"] { background: #271d38; color: #fff; box-shadow: inset 0 0 0 1px var(--plum-border-strong); }
+    html[data-theme="dark"] .scene-box { outline-color: rgba(255, 255, 255, .14); }
+    /* MeMe is dark plum himself: a faint lilac rim keeps him off the dark paper */
+    html[data-theme="dark"] .meme-wave { filter: drop-shadow(0 0 .6px rgba(185, 163, 227, .9)); }
+  }
+  @media print { .theme-switch { display: none !important; } }
 
   /* ===== Sizes ===== */
   @media (max-width: 1100px) { .stage { grid-template-columns: minmax(0, 1fr) 320px; } .more ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } .story { grid-template-columns: auto minmax(0, 1fr); } .story .nav { grid-column: 1 / -1; justify-content: center; } }
@@ -513,7 +567,8 @@
     .more { margin-top: 40px; }
     .meme-wave { width: 52px; }
     .more ul { grid-template-columns: minmax(0, 1fr); }
-    .foot p { display: flex; flex-direction: column; gap: 6px; }
+    .foot p { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 20px; }
+    .foot .wordmark { flex: 0 0 100%; }
     .foot .sep { display: none; }
   }
 
@@ -588,7 +643,10 @@
   <div class="hero-in">
     <div class="topbar">
       <a class="wordmark" href="index.html" aria-label="MemorMe guide">Memor<span class="me">Me</span></a>
-      <a class="guide-link" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg>Read the full guide</a>
+      <div class="topbar-tools">
+        <button type="button" class="theme-switch" data-theme-switch aria-label="Switch to dark" title="Switch to dark"><svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/></svg><span data-theme-text data-dark="Light" data-light="Dark">Dark</span></button>
+        <a class="guide-link" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg>Read the full guide</a>
+      </div>
     </div>
     <p class="eyebrow-top">The MemorMe guide, in pictures</p>
     <h1>How MemorMe works, <span class="gold">in pictures</span></h1>
@@ -1397,7 +1455,7 @@
         </svg>
 
         <svg class="scene" id="scene-copies" viewBox="0 0 1200 640" role="tabpanel" aria-labelledby="tab-copies" aria-describedby="copies-title" hidden>
-          <title id="copies-title">Three copies: your library on the computer in one room of your home, a second copy on a drive on a shelf in another room of the same house, and a locked copy at a relative’s house across town</title>
+          <title id="copies-title">Three copies: your library on the computer in one room of your home, a second copy on a drive on a shelf in another room of the same house, and a locked copy at a relative’s home across town</title>
           <use href="#sky-layer" class="px-far"/>
 
           <!-- far away: soft hills, and the town between the two homes, paler with distance -->
@@ -1675,7 +1733,7 @@
         <div class="eyebrow">Inside your home</div>
         <p>Faces, search and events are all worked out on your own computer, never sent away to be looked at.</p>
         <div class="eyebrow">Three copies</div>
-        <p>A second copy at home covers a worn-out drive. A locked copy at a relative’s house covers fire, flood and theft.</p>
+        <p>A second copy at home covers a worn-out drive. A locked copy at a relative’s home covers fire, flood and theft.</p>
         <a class="to-guide" href="index.html">Read the full guide <span aria-hidden="true">→</span></a>
       </aside>
     </div>
@@ -1691,7 +1749,7 @@
       </div>
       <ul>
         <li><a class="reveal" href="index.html#phone"><b>Your phone</b><span>Pairing, the locked tunnel, and what to do if it won’t connect</span></a></li>
-        <li><a class="reveal" href="index.html#family"><b>Computers at home</b><span>Up to five computers at home, one library, and family and friends in other homes</span></a></li>
+        <li><a class="reveal" href="index.html#family"><b>Computers at home</b><span>Up to 5 computers at home, one library, and family and friends in other homes</span></a></li>
         <li><a class="reveal" href="index.html#safe"><b>Keeping it safe</b><span>A copy at home, a copy away from home, and your 12-word recovery key</span></a></li>
         <li><a class="reveal" href="index.html#privacy"><b>Privacy in plain words</b><span>Everything MemorMe ever sends, and to whom</span></a></li>
       </ul>
@@ -1700,7 +1758,7 @@
     <p class="fine">Your photos stay on your own computer, and nothing about you is sold or shared. Every product key includes your phone, computers at home, Family and friends and copies away from home; without one, MemorMe is free on your computer for up to 500 photos.</p>
 
     <footer class="foot">
-      <p><a class="wordmark" href="index.html">Memor<span class="me">Me</span></a><span class="sep">·</span><a class="nowrap" href="index.html">The full guide</a><span class="sep">·</span><a class="nowrap" href="index.html#privacy">Privacy in plain words</a><span class="sep">·</span><a class="nowrap" href="#top">Top ↑</a></p>
+      <p><a class="wordmark" href="index.html">Memor<span class="me">Me</span></a><span class="sep">·</span><a class="nowrap" href="index.html">The full guide</a><span class="sep">·</span><a class="nowrap" href="index.html#privacy">Privacy in plain words</a><span class="sep">·</span><span class="nowrap">Help: <a href="mailto:support@memorme.app">support@memorme.app</a></span><span class="sep">·</span><a class="nowrap" href="#top">Top ↑</a></p>
     </footer>
   </div>
 </main>
@@ -1711,6 +1769,31 @@
   const $ = (s) => document.querySelector(s)
   const root = document.documentElement
   const panel = $('#panel')
+
+  // Light or dark: the switch in the top band. The page opens light; the choice is remembered for both guide pages,
+  // in this browser only. (The pictures keep following the clock either way.)
+  const THEME_KEY = 'memorme-guide-theme'
+  const switches = [...document.querySelectorAll('[data-theme-switch]')]
+  function showTheme() {
+    const dark = root.getAttribute('data-theme') === 'dark', label = dark ? 'Switch to light' : 'Switch to dark'
+    switches.forEach((b) => {
+      const text = b.querySelector('[data-theme-text]')
+      if (text) text.textContent = text.getAttribute(dark ? 'data-dark' : 'data-light')
+      b.setAttribute('aria-label', label); b.title = label
+    })
+  }
+  function syncTheme() {
+    try { root.setAttribute('data-theme', localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light'); showTheme() } catch (e) { /* no storage */ }
+  }
+  switches.forEach((b) => b.addEventListener('click', () => {
+    const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'
+    root.setAttribute('data-theme', next)
+    try { localStorage.setItem(THEME_KEY, next) } catch (e) { /* no storage: the choice lasts for this visit */ }
+    showTheme()
+  }))
+  showTheme()
+  window.addEventListener('storage', (e) => { if (e.key === THEME_KEY) syncTheme() }) // changed in another tab
+  window.addEventListener('pageshow', (e) => { if (e.persisted) syncTheme() })        // back from the guide
   const box = $('#scene-box')
   let scene = 'connect'
   let mode = 'direct'
@@ -1780,9 +1863,9 @@
           <ul><li><strong>When were these taken?</strong> dates a whole batch at once: “Christmas 1987”, “the 80s”.</li><li>Scan the back of a print and MemorMe reads a written date, for you to confirm.</li><li><strong>This is a negative</strong> turns a photo of a negative into a picture. <strong>Fix faded color</strong> brings old prints back.</li></ul>`, 'Old prints'],
         services: ['Importing photos', 'Photos from online services', `<p>Google Photos, iCloud, Facebook, Instagram, Snapchat, Shutterfly, Amazon Photos and more: <strong>Import</strong> shows how to download yours.</p>
           <p>MemorMe brings them in with their dates, places and captions, and skips photos you already have.</p>`, 'Online services'],
-        family: ['Computers at home', 'Another computer at home', `<p>Up to five computers at home can share one library. Everyone can look, name, tidy up and import photos.</p>
+        family: ['Computers at home', 'Another computer at home', `<p>Up to 5 computers at home can share one library. Everyone can look, name, tidy up and import photos.</p>
           <p>To join, choose <strong>Use photos from another computer at home</strong> and type the 6-digit joining code from the computer with the drive. They all use the library’s product key.</p>`, 'Another computer'],
-        homenet: ['Computers at home', 'Your home network', `<p>Computers at home talk to each other only over your home network, by Wi-Fi or cable. <strong>It never goes through the internet</strong>, and the switchboard isn’t involved.</p>
+        homenet: ['Computers at home', 'Your home network', `<p>Computers at home talk to each other only over your home network, by Wi‑Fi or cable. <strong>It never goes through the internet</strong>, and the switchboard isn’t involved.</p>
           <p>If Windows asks whether MemorMe may use your network, choose Allow.</p>`, 'Home network']
       }
     },
@@ -1799,11 +1882,11 @@
           <p>It’s a whole library: if the first is lost, open this one and carry on.</p>`, 'A copy at home'],
         across: ['On the way', 'Getting the copy across town', `<p>Your copy is locked before it leaves your computer. The two computers send it straight to each other whenever both are on.</p>
           <p>If they can’t reach each other, MemorMe explains why, and you can <strong>ask to use the MemorMe relay</strong>. Someone at MemorMe looks at each request, and the copy stays locked all the way.</p>`, 'Across town'],
-        third: ['Copy three', 'A copy away from home', `<p>A relative in another house who also uses MemorMe keeps a locked copy of your library, and you can keep theirs.</p>
+        third: ['Copy three', 'A copy away from home', `<p>A relative in another home who also uses MemorMe keeps a locked copy of your library, and you can keep theirs.</p>
           <ul><li>Ask for their <strong>MemorMe code</strong>, shown in <strong>Settings › Phones, TVs and family › Family and friends</strong>. It isn’t a product key, and it’s safe to share.</li><li>They say yes on their computer, and choose a folder for it.</li></ul>
           <p><strong>They can’t open it.</strong> They see a locked box taking up space, never your photos, names or places. MemorMe checks it every week.</p>`, 'Away from home'],
         key: ['Copy three', 'Your recovery key', `<p>When you set up a copy away from home, MemorMe makes your <strong>recovery key</strong>: 12 words, shown only once. Print it or save it, and keep it away from your computer: it’s the only way to open your copy.</p>
-          <p>If your computer is ever lost, install MemorMe on another one, choose <strong>Bring your library back…</strong> on its first screen and type the 12 words. No product key is needed.</p>`, 'Recovery key']
+          <p>If your computer is ever lost, install MemorMe on another one, click <strong>Get started free</strong> on its Welcome screen, then <strong>Bring your library back…</strong>, and type the 12 words. No product key is needed.</p>`, 'Recovery key']
       }
     }
   }
