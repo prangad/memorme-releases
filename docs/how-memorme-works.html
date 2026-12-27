@@ -1695,8 +1695,8 @@
           <use href="#shrub" x="44" y="566"/><use href="#shrub" x="476" y="562" transform="translate(476 562) scale(.8) translate(-476 -562)"/>
           <use href="#shrub" x="820" y="566" transform="translate(820 566) scale(.85) translate(-820 -566)"/>
 
-          <!-- the recovery key (12 words): yours, kept safe, and the only key to copy 3 -->
-          <g class="hot" data-key="key" tabindex="0" role="button" aria-label="Your recovery key">
+          <!-- the recovery words (12 words): yours, kept safe, and the only key to copy 3 -->
+          <g class="hot" data-key="key" tabindex="0" role="button" aria-label="Your recovery words">
             <rect class="k-chip" x="480" y="568" width="258" height="58" rx="14" stroke-width="1"/>
             <g transform="rotate(-4 521 597)">
               <rect x="494" y="579" width="54" height="36" rx="3" fill="#fbf8f3" stroke="#a8771f" stroke-width="1.3"/>
@@ -1707,7 +1707,7 @@
               <circle r="7" fill="none" stroke="#f0cc78" stroke-width="3.6"/>
               <path d="M7 0 H32 M24 0 v6 M29 0 v4.5" stroke="#f0cc78" stroke-width="3.6" stroke-linecap="round"/>
             </g>
-            <text class="label" x="566" y="594">Your recovery key</text>
+            <text class="label" x="566" y="594">Your recovery words</text>
             <text class="label small" x="566" y="613">the only key to copy 3</text>
             <rect class="halo" x="474" y="562" width="270" height="70" rx="17"/>
             <g class="pin" transform="translate(738 572)"><circle class="hit" r="22"/><circle class="pulse" r="11" style="animation-delay:1.8s"/><circle class="ring" r="11"/><text>+</text></g>
@@ -1750,7 +1750,7 @@
       <ul>
         <li><a class="reveal" href="index.html#phone"><b>Your phone</b><span>Pairing, the locked tunnel, and what to do if it won’t connect</span></a></li>
         <li><a class="reveal" href="index.html#family"><b>Computers at home</b><span>Up to 5 computers at home, one library, and family and friends in other homes</span></a></li>
-        <li><a class="reveal" href="index.html#safe"><b>Keeping it safe</b><span>A copy at home, a copy away from home, and your 12-word recovery key</span></a></li>
+        <li><a class="reveal" href="index.html#safe"><b>Keeping it safe</b><span>A copy at home, a copy away from home, and your 12 recovery words</span></a></li>
         <li><a class="reveal" href="index.html#privacy"><b>Privacy in plain words</b><span>Everything MemorMe ever sends, and to whom</span></a></li>
       </ul>
     </nav>
@@ -1854,7 +1854,7 @@
         library: ['On your computer', 'Your library', `<p>A plain folder on a drive you choose, with every original exactly as it was taken. Edits and names are kept beside each photo, so <strong>Back to the original</strong> always works, and every change is in History, with Undo.</p>
           <p><strong>Private photos</strong> are scrambled on the drive and open only with your own lock: a PIN, a pattern, a passphrase or words MemorMe makes up. Recovery words get you back in if you forget it.</p>`, 'Your library'],
         backup: ['Keep a copy', 'A second drive', `<p>In <strong>Settings › Keep photos safe</strong>, choose another drive and MemorMe keeps a full copy there, following every change within seconds.</p>
-          <p>It checks the copy every week and tells you if the drive is unplugged too long or nearly full. If the main drive fails, open the copy and carry on.</p>`, 'Second drive'],
+          <p>It checks the copy every week and tells you if the drive is unplugged too long or nearly full. If the main drive fails, open the copy and continue.</p>`, 'Second drive'],
         cable: ['Importing photos', 'A phone, by cable', `<p>Plug in a phone and unlock it. MemorMe counts what’s new and asks before importing.</p>
           <ul><li>Photos you already have are skipped.</li><li>Big videos come last, so the rest isn’t held up.</li><li>Nothing on the phone is changed.</li></ul>`, 'Phone by cable'],
         card: ['Importing photos', 'A camera card', `<p>Put in a camera’s SD card and MemorMe asks first: <strong>312 new photos and videos. Import them?</strong></p>
@@ -1879,14 +1879,14 @@
           <p>Three green checks and you’re well protected.</p>`, 'Why three'],
         first: ['Copy one', 'Your library', `<p>The photos on your drive at home, exactly as they were taken. This is the copy you use every day.</p>`, 'Your library'],
         second: ['Copy two', 'A copy at home', `<p>Another drive: plugged into this computer, or on another computer at home. It follows every change within seconds and is checked every week.</p>
-          <p>It’s a whole library: if the first is lost, open this one and carry on.</p>`, 'A copy at home'],
+          <p>It’s a whole library: if the first is lost, open this one and continue.</p>`, 'A copy at home'],
         across: ['On the way', 'Getting the copy across town', `<p>Your copy is locked before it leaves your computer. The two computers send it straight to each other whenever both are on.</p>
           <p>If they can’t reach each other, MemorMe explains why, and you can <strong>ask to use the MemorMe relay</strong>. Someone at MemorMe looks at each request, and the copy stays locked all the way.</p>`, 'Across town'],
         third: ['Copy three', 'A copy away from home', `<p>A relative in another home who also uses MemorMe keeps a locked copy of your library, and you can keep theirs.</p>
           <ul><li>Ask for their <strong>MemorMe code</strong>, shown in <strong>Settings › Phones, TVs and family › Family and friends</strong>. It isn’t a product key, and it’s safe to share.</li><li>They say yes on their computer, and choose a folder for it.</li></ul>
           <p><strong>They can’t open it.</strong> They see a locked box taking up space, never your photos, names or places. MemorMe checks it every week.</p>`, 'Away from home'],
-        key: ['Copy three', 'Your recovery key', `<p>When you set up a copy away from home, MemorMe makes your <strong>recovery key</strong>: 12 words, shown only once. Print it or save it, and keep it away from your computer: it’s the only way to open your copy.</p>
-          <p>If your computer is ever lost, install MemorMe on another one, click <strong>Get started free</strong> on its Welcome screen, then <strong>Bring your library back…</strong>, and type the 12 words. No product key is needed.</p>`, 'Recovery key']
+        key: ['Copy three', 'Your recovery words', `<p>When you set up a copy away from home, MemorMe makes your <strong>recovery words</strong>: 12 words, shown only once. Print them or save them, and keep them away from your computer: they’re the only way to open your copy.</p>
+          <p>If your computer is ever lost, install MemorMe on another one, click <strong>Get started free</strong> on its Welcome screen, then <strong>Bring your library back…</strong>, and type the 12 words. No product key is needed.</p>`, 'Recovery words']
       }
     }
   }
