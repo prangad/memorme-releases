@@ -26,4 +26,4 @@ Found a security problem? Please email the same address instead of opening an is
 
 ---
 
-MemorMe is not open source. The FFmpeg source and build script in each release are there because MemorMe uses FFmpeg under the LGPL.
+MemorMe is not open source. It uses open-source parts. The source of FFmpeg, libheif and libde265 (LGPL), with our changes and build scripts, is in each release. The full list, with every license, is in MemorMe: Settings › Help and key › About MemorMe › Open-source notices.
